@@ -1,4 +1,4 @@
-// API ôn 12 thì: đăng nhập Gmail, lấy đề, nộp bài, bảng xếp hạng, quản trị câu hỏi.
+// API ôn 12 thì: đăng nhập Gmail, lấy đề, nộp bài, bảng xếp hạng, flashcard, báo lỗi; phần quản trị ở admin.js.
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -7,10 +7,16 @@ const cors = require('cors');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
 const { pool, migrate } = require('./db');
-const { TENSES, validateQuestion } = require('./validate');
+const { cleanName, validateReport } = require('./validate');
 
 const PORT = process.env.PORT || 3000;
-const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
+const RAW_CLIENT_ID = (process.env.GOOGLE_CLIENT_ID || '').trim();
+// Client ID hợp lệ có dạng ….apps.googleusercontent.com. Giá trị khác (ví dụ Client secret "GOCSPX-…")
+// thì coi như chưa cấu hình và KHÔNG gửi ra trình duyệt qua /api/config.
+const GOOGLE_CLIENT_ID = /\.apps\.googleusercontent\.com$/.test(RAW_CLIENT_ID) ? RAW_CLIENT_ID : '';
+if (RAW_CLIENT_ID && !GOOGLE_CLIENT_ID) {
+  console.error('GOOGLE_CLIENT_ID sai dạng (phải kết thúc bằng .apps.googleusercontent.com — có thể đã dán nhầm Client secret). Đăng nhập Google tạm tắt.');
+}
 const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
 const DEV_LOGIN = process.env.DEV_LOGIN === 'true'; // chỉ để chạy thử trên máy, KHÔNG bật trên Railway
 let SECRET = process.env.SESSION_SECRET;
@@ -38,7 +44,7 @@ async function loadUser(req) {
   if (!m) return null;
   try {
     const { uid } = jwt.verify(m[1], SECRET);
-    const { rows } = await pool.query('SELECT * FROM users WHERE id=$1', [uid]);
+    const { rows } = await pool.query('SELECT * FROM users WHERE id=$1 AND deleted_at IS NULL', [uid]);
     return rows[0] || null;
   } catch {
     return null;
@@ -57,12 +63,19 @@ const requireAdmin = wrap(async (req, res, next) => {
   next();
 });
 
+// Đăng nhập lần đầu: nếu quản trị đã tạo sẵn tài khoản cho email này (google_sub = 'pending:<email>') thì nhận luôn tài khoản đó.
+// Tài khoản đã bị xóa (đang ở thùng rác) không đăng nhập được.
 async function upsertUser(sub, email) {
+  await pool.query(
+    `UPDATE users SET google_sub=$1 WHERE google_sub=$2 AND NOT EXISTS (SELECT 1 FROM users WHERE google_sub=$1)`,
+    [sub, 'pending:' + String(email).toLowerCase()]
+  );
   const { rows } = await pool.query(
     `INSERT INTO users (google_sub, email, last_login) VALUES ($1,$2,now())
      ON CONFLICT (google_sub) DO UPDATE SET email=EXCLUDED.email, last_login=now() RETURNING *`,
     [sub, email]
   );
+  if (rows[0].deleted_at) { const e = new Error('Tài khoản này đã bị quản trị viên xóa.'); e.status = 403; throw e; }
   return rows[0];
 }
 const session = (u) => jwt.sign({ uid: u.id }, SECRET, { expiresIn: '90d' });
@@ -98,7 +111,7 @@ if (DEV_LOGIN) {
 app.get('/api/me', requireAuth, (req, res) => res.json({ user: pub(req.user) }));
 
 app.put('/api/me', requireAuth, wrap(async (req, res) => {
-  const name = String((req.body && req.body.name) || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim();
+  const name = cleanName(req.body && req.body.name);
   if (name.length < 2 || name.length > 24) return bad(res, 'Tên cần từ 2 đến 24 ký tự.');
   try {
     const { rows } = await pool.query('UPDATE users SET name=$1 WHERE id=$2 RETURNING *', [name, req.user.id]);
@@ -112,7 +125,7 @@ app.put('/api/me', requireAuth, wrap(async (req, res) => {
 // ---------- câu hỏi & đề ----------
 app.get('/api/questions/stats', wrap(async (req, res) => {
   const { rows } = await pool.query(
-    'SELECT kind, level, count(*)::int AS n FROM questions WHERE active GROUP BY kind, level ORDER BY kind, level'
+    'SELECT kind, level, count(*)::int AS n FROM questions WHERE active AND deleted_at IS NULL GROUP BY kind, level ORDER BY kind, level'
   );
   res.json({ stats: rows });
 }));
@@ -140,7 +153,7 @@ app.post('/api/tests', optionalAuth, wrap(async (req, res) => {
   if (req.user) {
     const { rows } = await pool.query(
       `SELECT q AS id, extract(epoch FROM max(a.created_at))::float8 AS t
-       FROM attempts a, unnest(a.question_ids) AS q WHERE a.user_id=$1 GROUP BY q`,
+       FROM attempts a, unnest(a.question_ids) AS q WHERE a.user_id=$1 AND a.deleted_at IS NULL GROUP BY q`,
       [req.user.id]
     );
     rows.forEach((r) => seen.set(r.id, r.t));
@@ -148,7 +161,7 @@ app.post('/api/tests', optionalAuth, wrap(async (req, res) => {
     b.avoid.slice(-1000).forEach((id, i) => { if (Number.isInteger(id)) seen.set(id, i + 1); });
   }
 
-  const { rows: all } = await pool.query('SELECT id, kind, level, tense, data FROM questions WHERE active');
+  const { rows: all } = await pool.query('SELECT id, kind, level, tense, data FROM questions WHERE active AND deleted_at IS NULL');
   const bank = (kind, lv) => all.filter((q) => q.kind === kind && q.level === lv);
 
   let items;
@@ -218,13 +231,13 @@ app.get('/api/leaderboard', wrap(async (req, res) => {
        SELECT user_id, pct, created_at,
               row_number() OVER (PARTITION BY user_id ORDER BY created_at) AS rn,
               count(*)     OVER (PARTITION BY user_id) AS cnt
-       FROM attempts WHERE mode=$1 AND ($2::int = 0 OR level=$2::int))
+       FROM attempts WHERE deleted_at IS NULL AND mode=$1 AND ($2::int = 0 OR level=$2::int))
      SELECT u.id, COALESCE(u.name, 'Chưa đặt tên') AS name,
             max(a.cnt)::int AS n, max(a.pct)::int AS best, round(avg(a.pct))::int AS avg,
             max(a.pct) FILTER (WHERE a.rn = a.cnt)::int AS last,
             max(a.pct) FILTER (WHERE a.rn = 1)::int AS first,
             extract(epoch FROM max(a.created_at))*1000 AS last_at
-     FROM a JOIN users u ON u.id = a.user_id
+     FROM a JOIN users u ON u.id = a.user_id AND u.deleted_at IS NULL
      GROUP BY u.id, u.name
      ORDER BY best DESC, avg DESC, n DESC`,
     [mode, level]
@@ -236,10 +249,10 @@ app.get('/api/users/:id/attempts', wrap(async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) return bad(res, 'Mã người dùng không hợp lệ.');
   const { mode, level } = modeLevel(req.query);
-  const u = await pool.query('SELECT id, name FROM users WHERE id=$1', [id]);
+  const u = await pool.query('SELECT id, name FROM users WHERE id=$1 AND deleted_at IS NULL', [id]);
   if (!u.rows[0]) return bad(res, 'Không tìm thấy người này.', 404);
   const { rows } = await pool.query(
-    `SELECT * FROM (SELECT * FROM attempts WHERE user_id=$1 AND mode=$2 AND ($3::int = 0 OR level=$3::int)
+    `SELECT * FROM (SELECT * FROM attempts WHERE user_id=$1 AND deleted_at IS NULL AND mode=$2 AND ($3::int = 0 OR level=$3::int)
        ORDER BY created_at DESC LIMIT 300) x ORDER BY created_at`,
     [id, mode, level]
   );
@@ -248,94 +261,45 @@ app.get('/api/users/:id/attempts', wrap(async (req, res) => {
 
 app.get('/api/me/attempts', requireAuth, wrap(async (req, res) => {
   const { rows } = await pool.query(
-    'SELECT * FROM (SELECT * FROM attempts WHERE user_id=$1 ORDER BY created_at DESC LIMIT 1000) x ORDER BY created_at',
+    'SELECT * FROM (SELECT * FROM attempts WHERE user_id=$1 AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1000) x ORDER BY created_at',
     [req.user.id]
   );
   res.json({ attempts: rows.map(attemptOut) });
 }));
 
-// ---------- quản trị câu hỏi ----------
-app.get('/api/admin/questions', requireAdmin, wrap(async (req, res) => {
-  const q = req.query;
-  const where = [];
-  const args = [];
-  if (['mcq', 'essay'].includes(q.kind)) { args.push(q.kind); where.push(`kind=$${args.length}`); }
-  if ([1, 2, 3].includes(Number(q.level))) { args.push(Number(q.level)); where.push(`level=$${args.length}`); }
-  if (TENSES.includes(q.tense)) { args.push(q.tense); where.push(`tense=$${args.length}`); }
-  if (q.active === 'true' || q.active === 'false') { args.push(q.active === 'true'); where.push(`active=$${args.length}`); }
-  if (typeof q.q === 'string' && q.q.trim()) { args.push('%' + q.q.trim() + '%'); where.push(`data::text ILIKE $${args.length}`); }
+// ---------- flashcard & báo lỗi (công khai) ----------
+app.get('/api/flashcards', wrap(async (req, res) => {
   const { rows } = await pool.query(
-    `SELECT id, kind, level, tense, data, active, updated_at FROM questions
-     ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY id DESC LIMIT 600`,
-    args
+    'SELECT id, code, tense, kind, front, back FROM flashcards WHERE active AND deleted_at IS NULL ORDER BY sort, id'
   );
-  res.json({ questions: rows });
+  res.json({ cards: rows });
 }));
 
-app.post('/api/admin/questions', requireAdmin, wrap(async (req, res) => {
-  const v = validateQuestion(req.body);
+// Mỗi người (hoặc mỗi IP nếu chưa đăng nhập) gửi tối đa 20 báo lỗi/giờ.
+const reportHits = new Map();
+app.post('/api/reports', optionalAuth, wrap(async (req, res) => {
+  const key = req.user ? 'u' + req.user.id : 'ip' + req.ip;
+  const now = Date.now();
+  const hits = (reportHits.get(key) || []).filter((t) => now - t < 3600e3);
+  if (hits.length >= 20) return bad(res, 'Bạn đã gửi nhiều báo lỗi, hãy thử lại sau ít phút.', 429);
+  const v = validateReport(req.body);
   if (v.error) return bad(res, v.error);
-  const { kind, level, tense, data } = v.value;
-  const { rows } = await pool.query(
-    'INSERT INTO questions (kind, level, tense, data, created_by) VALUES ($1,$2,$3,$4,$5) RETURNING *',
-    [kind, level, tense, data, req.user.id]
-  );
-  res.json({ question: rows[0] });
-}));
-
-app.post('/api/admin/questions/import', requireAdmin, wrap(async (req, res) => {
-  const list = Array.isArray(req.body && req.body.items) ? req.body.items : null;
-  if (!list || !list.length || list.length > 500) return bad(res, 'Cần một mảng items gồm 1–500 câu hỏi.');
-  const vals = [];
-  for (let i = 0; i < list.length; i++) {
-    const v = validateQuestion(list[i]);
-    if (v.error) return bad(res, `Câu thứ ${i + 1}: ${v.error}`);
-    vals.push(v.value);
+  const r = v.value;
+  if (r.target_type !== 'other') {
+    const t = r.target_type === 'question' ? 'questions' : 'flashcards';
+    const { rowCount } = await pool.query(`SELECT 1 FROM ${t} WHERE id=$1 AND deleted_at IS NULL`, [r.target_id]);
+    if (!rowCount) return bad(res, 'Không tìm thấy câu hỏi/thẻ này.', 404);
   }
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
-    for (const v of vals) {
-      await client.query('INSERT INTO questions (kind, level, tense, data, created_by) VALUES ($1,$2,$3,$4,$5)',
-        [v.kind, v.level, v.tense, v.data, req.user.id]);
-    }
-    await client.query('COMMIT');
-  } catch (e) {
-    await client.query('ROLLBACK');
-    throw e;
-  } finally {
-    client.release();
-  }
-  res.json({ added: vals.length });
-}));
-
-app.put('/api/admin/questions/:id', requireAdmin, wrap(async (req, res) => {
-  const id = Number(req.params.id);
-  if (!Number.isInteger(id)) return bad(res, 'Mã câu hỏi không hợp lệ.');
-  if (req.body && Object.keys(req.body).length === 1 && typeof req.body.active === 'boolean') {
-    const { rows } = await pool.query('UPDATE questions SET active=$1, updated_at=now() WHERE id=$2 RETURNING *', [req.body.active, id]);
-    if (!rows[0]) return bad(res, 'Không tìm thấy câu hỏi.', 404);
-    return res.json({ question: rows[0] });
-  }
-  const v = validateQuestion(req.body);
-  if (v.error) return bad(res, v.error);
-  const { kind, level, tense, data } = v.value;
-  const active = req.body.active !== false;
-  const { rows } = await pool.query(
-    'UPDATE questions SET kind=$1, level=$2, tense=$3, data=$4, active=$5, updated_at=now() WHERE id=$6 RETURNING *',
-    [kind, level, tense, data, active, id]
-  );
-  if (!rows[0]) return bad(res, 'Không tìm thấy câu hỏi.', 404);
-  res.json({ question: rows[0] });
-}));
-
-app.delete('/api/admin/questions/:id', requireAdmin, wrap(async (req, res) => {
-  const id = Number(req.params.id);
-  if (!Number.isInteger(id)) return bad(res, 'Mã câu hỏi không hợp lệ.');
-  const { rowCount } = await pool.query('DELETE FROM questions WHERE id=$1', [id]);
-  if (!rowCount) return bad(res, 'Không tìm thấy câu hỏi.', 404);
+  if (reportHits.size > 5000) reportHits.clear();
+  hits.push(now);
+  reportHits.set(key, hits);
+  await pool.query('INSERT INTO reports (user_id, target_type, target_id, message) VALUES ($1,$2,$3,$4)',
+    [req.user ? req.user.id : null, r.target_type, r.target_id, r.message]);
   res.json({ ok: true });
 }));
+
+// ---------- quản trị ----------
+require('./admin')(app, { pool, wrap, bad, requireAdmin, isAdmin });
 
 // ---------- giao diện (để Railway cũng tự phục vụ trang web nếu muốn) ----------
 const WEB = path.join(__dirname, '..', 'web');
@@ -343,8 +307,9 @@ if (fs.existsSync(WEB)) app.use(express.static(WEB));
 
 app.use('/api', (req, res) => bad(res, 'Không có đường dẫn này.', 404));
 app.use((err, req, res, next) => {
-  console.error(err);
+  if (!err.status || err.status >= 500) console.error(err);
   if (err.type === 'entity.parse.failed') return bad(res, 'Dữ liệu gửi lên không phải JSON hợp lệ.');
+  if (err.status === 403 || err.status === 409) return bad(res, err.message, err.status);
   bad(res, 'Lỗi máy chủ, hãy thử lại.', 500);
 });
 

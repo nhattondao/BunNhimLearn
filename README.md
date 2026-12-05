@@ -36,7 +36,7 @@ Ngân hàng ban đầu: 126 câu trắc nghiệm + 105 câu tự luận (mỗi m
    | Biến | Giá trị |
    |---|---|
    | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (chọn *Add Reference* → Postgres → DATABASE_URL). Nếu Postgres nằm ở project khác thì dán `DATABASE_PUBLIC_URL` của nó. |
-   | `GOOGLE_CLIENT_ID` | Client ID ở bước 1 |
+   | `GOOGLE_CLIENT_ID` | **Client ID** ở bước 1 (dạng `…apps.googleusercontent.com`, KHÔNG phải Client secret `GOCSPX-…`) |
    | `SESSION_SECRET` | một chuỗi ngẫu nhiên dài (ví dụ gõ bừa 40 ký tự) |
    | `ADMIN_EMAILS` | Gmail của anh (nhiều người thì ngăn bằng dấu phẩy) |
 

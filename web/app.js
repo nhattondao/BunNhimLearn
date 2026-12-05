@@ -85,12 +85,37 @@ function initGoogle() {
   go();
 }
 
+/* hộp thoại, thông báo */
+let lastFocus = null;
+const anyOv = () => !!document.querySelector('.ov.on');
+function openOv(sel) { if (!anyOv()) lastFocus = document.activeElement; $(sel).classList.add('on'); }
+function closeOv(sel) { $(sel).classList.remove('on'); if (!anyOv()) lastFocus?.focus?.({ preventScroll: true }); }
+document.addEventListener('click', (e) => { const c = e.target.closest('[data-close]'); if (c) closeOv('#' + c.closest('.ov').id); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const o = [...document.querySelectorAll('.ov.on')].pop(); if (o) closeOv('#' + o.id); } });
+let toastT;
+function toast(msg, undo) {
+  $('#toastMsg').textContent = msg; const b = $('#toastUndo'); b.hidden = !undo;
+  b.onclick = undo ? async () => { $('#toast').classList.remove('on'); await undo(); } : null;
+  $('#toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('on'), undo ? 9000 : 4000);
+}
+
+/* báo lỗi câu hỏi / thẻ */
+let rpTarget = null;
+function openReport(type, id, what) {
+  rpTarget = { type, id }; $('#rpWhat').textContent = what.length > 160 ? what.slice(0, 157) + '…' : what;
+  $('#rpMsg').value = ''; $('#rpErr').textContent = ''; openOv('#rpOv'); setTimeout(() => $('#rpMsg').focus(), 30);
+}
+$('#rpForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try { await api('/reports', { method: 'POST', body: { target_type: rpTarget.type, target_id: rpTarget.id, message: $('#rpMsg').value } }); closeOv('#rpOv'); toast('Đã gửi báo lỗi. Cảm ơn bạn!'); if (me && me.isAdmin) loadSummary(); }
+  catch (err) { $('#rpErr').textContent = err.message; }
+});
+
 /* tên hiển thị */
-function openNick(suggest) { $('#nickIn').value = (me && me.name) || suggest || ''; $('#nickErr').textContent = ''; $('#ov').classList.add('on'); setTimeout(() => $('#nickIn').focus(), 30); }
-const closeNick = () => $('#ov').classList.remove('on');
+function openNick(suggest) { $('#nickIn').value = (me && me.name) || suggest || ''; $('#nickErr').textContent = ''; openOv('#ov'); setTimeout(() => $('#nickIn').focus(), 30); }
+const closeNick = () => closeOv('#ov');
 $('#nickBtn').addEventListener('click', () => openNick());
 $('#nickCancel').addEventListener('click', closeNick);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#ov').classList.contains('on')) closeNick(); });
 $('#nickForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   try { const j = await api('/me', { method: 'PUT', body: { name: $('#nickIn').value } }); me = j.user; closeNick(); renderMe(); refreshAll(); }
@@ -118,12 +143,30 @@ function renderGrid() {
 $('#grid12').addEventListener('click', (e) => { const b = e.target.closest('.cell'); if (!b) return; fl.t = fl.t === b.dataset.t ? 'all' : b.dataset.t; fl.lv = 0; fl.i = 0; buildDeck(); renderGrid(); });
 
 /* ===== FLASHCARD ===== */
-const CARDS = [];
-for (const t of T) {
-  CARDS.push({ id: t.id + '-f', t: t.id, kind: 'Công thức', front: `Công thức thì <b>${t.vi}</b> (${t.en}) ở 3 thể khẳng định, phủ định, nghi vấn?`, back: `<h4>${t.vi}</h4>${t.f.map((x) => `<span class="fml">${esc(x)}</span>`).join('')}` });
-  t.u.forEach((u, i) => CARDS.push({ id: t.id + '-u' + i, t: t.id, kind: 'Trường hợp dùng — đoán thì', front: `“${hl(u[1])}”<div class="small muted" style="font-weight:400;margin-top:14px">Câu này dùng thì gì, trong trường hợp nào?</div>`, back: `<h4>${t.vi}</h4><p><b>Trường hợp ${i + 1}:</b> ${u[0]}</p><p>${hl(u[1])}</p><p class="muted">${u[2]}</p>` }));
-  CARDS.push({ id: t.id + '-s', t: t.id, kind: 'Dấu hiệu nhận biết', front: `Dấu hiệu nhận biết thì <b>${t.vi}</b>?`, back: `<h4>${t.vi}</h4><p>${t.s}</p><p class="small">${t.n}</p>` });
+// Thẻ lấy từ API (quản trị sửa được); khi chưa tải được thì sinh từ tenses.js — cùng dạng với API.
+// Chữ trong thẻ là chữ thường: escape trước, rồi [[…]] → in đậm.
+const CK = { f: 'Công thức', u: 'Trường hợp dùng — đoán thì', s: 'Dấu hiệu nhận biết', x: 'Thẻ ôn tập' };
+const rich = (s) => hl(esc(s));
+function localCards() {
+  const out = [];
+  for (const t of T) {
+    out.push({ code: t.id + '-f', tense: t.id, kind: 'f', front: `Công thức thì [[${t.vi}]] (${t.en}) ở 3 thể khẳng định, phủ định, nghi vấn?`, back: t.f.join('\n') });
+    t.u.forEach((u, i) => out.push({ code: t.id + '-u' + i, tense: t.id, kind: 'u', front: u[1], back: `Trường hợp ${i + 1}: ${u[0]}\n${u[1]}\n${u[2]}` }));
+    out.push({ code: t.id + '-s', tense: t.id, kind: 's', front: `Dấu hiệu nhận biết thì [[${t.vi}]]?`, back: `${t.s}\n${t.n}` });
+  }
+  return out;
 }
+function toCard(c) {
+  const t = TM[c.tense]; if (!t) return null;
+  const lines = String(c.back).split('\n').filter((x) => x.trim());
+  const back = c.kind === 'f' ? lines.map((l) => `<span class="fml">${rich(l)}</span>`).join('')
+    : lines.map((l, i) => `<p${i && c.kind === 'u' && i === lines.length - 1 ? ' class="muted"' : i && c.kind === 's' ? ' class="small"' : ''}>${rich(l)}</p>`).join('');
+  return { id: c.code || 'c' + c.id, dbId: c.id || null, t: c.tense, kind: CK[c.kind] || CK.x, plain: String(c.front).replace(/\[\[|\]\]/g, ''),
+    front: c.kind === 'u' ? `“${rich(c.front)}”<div class="small muted" style="font-weight:400;margin-top:14px">Câu này dùng thì gì, trong trường hợp nào?</div>` : rich(c.front),
+    back: `<h4>${t.vi}</h4>${back}` };
+}
+let CARDS = localCards().map(toCard);
+async function loadCards() { try { CARDS = (await api('/flashcards')).cards.map(toCard).filter(Boolean); buildDeck(); } catch {} }
 const fl = { lv: 0, t: 'all', only: false, i: 0, order: null, deck: [] };
 $('#flLv').innerHTML = ['Tất cả', 'Dễ', 'Trung bình', 'Khó'].map((x, i) => `<button class="chip" type="button" data-l="${i}" aria-pressed="${i === 0}">${x}</button>`).join('');
 $('#flTense').innerHTML = '<option value="all">Tất cả các thì</option>' + T.map((t) => `<option value="${t.id}">${t.vi}</option>`).join('');
@@ -137,8 +180,8 @@ function renderFlash() {
   $('#flLv').querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.l === fl.lv))); $('#flTense').value = fl.t; $('#flOnly').checked = fl.only;
   $('#fc').classList.remove('flip'); const c = fl.deck[fl.i];
   const allIn = CARDS.filter(inGroup); const k = allIn.filter((x) => known.has(x.id)).length; $('#flProg').style.width = (allIn.length ? (k / allIn.length) * 100 : 0) + '%';
-  if (!c) { $('#fFront').innerHTML = '<div class="ftxt">Bạn đã thuộc hết thẻ trong nhóm này. Bỏ chọn “Chỉ thẻ chưa thuộc” để ôn lại.</div>'; $('#fBack').innerHTML = ''; $('#flCount').textContent = `Đã thuộc ${k}/${allIn.length} thẻ`; $('#flKnow').disabled = true; renderRef(fl.t === 'all' ? 'ps' : fl.t); return; }
-  $('#flKnow').disabled = false;
+  if (!c) { $('#fFront').innerHTML = '<div class="ftxt">Bạn đã thuộc hết thẻ trong nhóm này. Bỏ chọn “Chỉ thẻ chưa thuộc” để ôn lại.</div>'; $('#fBack').innerHTML = ''; $('#flCount').textContent = `Đã thuộc ${k}/${allIn.length} thẻ`; $('#flKnow').disabled = true; $('#flReport').hidden = true; renderRef(fl.t === 'all' ? 'ps' : fl.t); return; }
+  $('#flKnow').disabled = false; $('#flReport').hidden = !c.dbId;
   $('#fFront').innerHTML = `<div class="kind">${c.kind} · ${LV[TM[c.t].lv]}</div><div class="ftxt">${c.front}</div><div class="small muted">Bấm vào thẻ để lật</div>`;
   $('#fBack').innerHTML = `<div class="kind">Đáp án</div><div class="btxt">${c.back}</div>`;
   $('#flKnow').setAttribute('aria-pressed', String(known.has(c.id))); $('#flKnow').textContent = known.has(c.id) ? '✓ Đã thuộc' : 'Đánh dấu đã thuộc';
@@ -162,8 +205,9 @@ const move = (d) => { if (!fl.deck.length) return; fl.i = (fl.i + d + fl.deck.le
 $('#flPrev').addEventListener('click', () => move(-1)); $('#flNext').addEventListener('click', () => move(1));
 function toggleKnow() { const c = fl.deck[fl.i]; if (!c) return; known.has(c.id) ? known.delete(c.id) : known.add(c.id); LS.set('bn_known', [...known]); if (fl.only && known.has(c.id)) buildDeck(); else renderFlash(); }
 $('#flKnow').addEventListener('click', toggleKnow);
+$('#flReport').addEventListener('click', () => { const c = fl.deck[fl.i]; if (c && c.dbId) openReport('flashcard', c.dbId, `Thẻ “${c.plain}”`); });
 document.addEventListener('keydown', (e) => {
-  if (view !== 'flashcard' || e.target.closest('input,select,textarea') || $('#ov').classList.contains('on')) return;
+  if (view !== 'flashcard' || e.target.closest('input,select,textarea') || anyOv()) return;
   if (e.key === 'ArrowRight') move(1); else if (e.key === 'ArrowLeft') move(-1); else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); flip(); } else if (e.key === 'k' || e.key === 'K') toggleKnow();
 });
 
@@ -218,12 +262,13 @@ function head() {
 }
 function renderRun() { if (run.done) return renderEnd(); (run.items[run.i].kind === 'm' ? renderQ : renderE)(); }
 const nextBtn = () => `<div class="actions"><button class="btn pri" type="button" data-next>${run.i + 1 < run.items.length ? 'Câu tiếp theo →' : 'Xem kết quả'}</button><button class="btn" type="button" data-quit>Dừng bài</button></div>`;
-function bindNext(el) { const nx = el.querySelector('[data-next]'); if (nx) { nx.addEventListener('click', next); nx.focus({ preventScroll: true }); } el.querySelector('[data-quit]')?.addEventListener('click', quit); }
+const REPORT_BTN = '<div><button class="linkbtn" type="button" data-report>Báo lỗi câu này</button></div>';
+function bindNext(el) { el.querySelector('[data-report]')?.addEventListener('click', () => { const q = run.items[run.i]; openReport('question', q.id, `Câu #${q.id}: ${q.q}`); }); const nx = el.querySelector('[data-next]'); if (nx) { nx.addEventListener('click', next); nx.focus({ preventScroll: true }); } el.querySelector('[data-quit]')?.addEventListener('click', quit); }
 function quit() { const done = run.res.filter(Boolean).length; if (done && !run.done) { run.items = run.items.slice(0, done); run.res = run.res.slice(0, done); finish(); } else { run = null; renderSetup(); } }
 function renderQ() {
   const q = run.items[run.i], r = run.res[run.i]; const el = box();
   el.innerHTML = head() + `<p class="qtext">${esc(q.q).replace(/___/g, '<u>&emsp;&emsp;&emsp;</u>')}</p><div class="opts">${q.o.map((o, i) => { let c = ''; if (r) { if (i === q.a) c = 'good'; else if (i === r.pick) c = 'bad'; } return `<button class="opt ${c}" type="button" data-i="${i}" ${r ? 'disabled' : ''}><span class="k">${'ABCD'[i]}</span>${esc(o)}</button>`; }).join('')}</div>
-  ${r ? `<div class="fb ${r.ok ? '' : 'no'}"><b>${r.ok ? 'Chính xác!' : 'Chưa đúng — đáp án: ' + esc(q.o[q.a])}</b><span class="tg">${TM[q.t].vi}</span>${esc(q.e)}</div>${nextBtn()}` : `<p class="small muted" style="margin-top:14px">Phím tắt: 1–4 hoặc A–D để chọn.</p><div class="actions"><button class="btn" type="button" data-quit>Dừng bài</button></div>`}`;
+  ${r ? `<div class="fb ${r.ok ? '' : 'no'}"><b>${r.ok ? 'Chính xác!' : 'Chưa đúng — đáp án: ' + esc(q.o[q.a])}</b><span class="tg">${TM[q.t].vi}</span>${esc(q.e)}${REPORT_BTN}</div>${nextBtn()}` : `<p class="small muted" style="margin-top:14px">Phím tắt: 1–4 hoặc A–D để chọn.</p><div class="actions"><button class="btn" type="button" data-quit>Dừng bài</button></div>`}`;
   el.querySelectorAll('.opt').forEach((b) => b.addEventListener('click', () => pickQ(+b.dataset.i))); bindNext(el);
 }
 function pickQ(i) { if (run.res[run.i]) return; const q = run.items[run.i]; run.res[run.i] = { ok: i === q.a, pick: i }; renderQ(); }
@@ -237,7 +282,7 @@ function renderE() {
   else if (q.k === 'r') body = `<p class="orig">${esc(q.q)}</p><div class="rw"><span class="pre">${esc(q.p)}</span><input class="inp ${r ? (r.ok ? 'good' : 'bad') : ''}" data-b="0" ${attrs} aria-label="Viết tiếp câu" ${ro(0)}></div>`;
   else body = `<p class="orig">${esc(q.q)}</p><input class="inp wide ${r ? (r.ok ? 'good' : 'bad') : ''}" data-b="0" ${attrs} placeholder="Gõ từ/cụm từ đúng hoặc cả câu đã sửa" aria-label="Phần đã sửa" ${ro(0)}>`;
   el.innerHTML = head() + `<div class="small" style="color:var(--red);font-weight:600;margin-bottom:8px">${KL[q.k]}</div>${body}
-  ${r ? `<div class="fb ${r.ok ? '' : 'no'}"><b>${r.ok ? 'Chính xác!' : 'Chưa đúng — đáp án: ' + esc(ansText(q))}</b><span class="tg">${TM[q.t].vi}</span>${esc(q.e)}</div>${nextBtn()}`
+  ${r ? `<div class="fb ${r.ok ? '' : 'no'}"><b>${r.ok ? 'Chính xác!' : 'Chưa đúng — đáp án: ' + esc(ansText(q))}</b><span class="tg">${TM[q.t].vi}</span>${esc(q.e)}${REPORT_BTN}</div>${nextBtn()}`
     : `<div class="actions"><button class="btn pri" type="button" data-check>Kiểm tra</button><button class="btn" type="button" data-skip>Bỏ qua câu này</button><button class="btn" type="button" data-quit>Dừng bài</button></div><p class="small muted">Nhấn Enter để kiểm tra.</p>`}`;
   const ins = [...el.querySelectorAll('input[data-b]')];
   if (!r) {
@@ -255,7 +300,7 @@ function checkE(skip) {
   run.res[run.i] = { ok: parts.every(Boolean), parts, given }; renderE();
 }
 document.addEventListener('keydown', (e) => {
-  if (view !== 'lam-bai' || !run || run.done || e.target.closest('input,select,textarea')) return;
+  if (view !== 'lam-bai' || !run || run.done || e.target.closest('input,select,textarea') || anyOv()) return;
   const q = run.items[run.i]; if (!q || q.kind !== 'm' || run.res[run.i]) return;
   const k = e.key.toUpperCase(); let i = '1234'.indexOf(k); if (i < 0) i = 'ABCD'.indexOf(k); if (i >= 0 && k.length === 1) pickQ(i);
 });
@@ -357,6 +402,79 @@ setInterval(() => { if (view === 'xep-hang' && !document.hidden) loadBoard(); },
 
 /* ===== QUẢN TRỊ ===== */
 const KIND_VI = { mcq: 'Trắc nghiệm', essay: 'Tự luận' }, EK_VI = { v: 'Chia động từ', r: 'Viết lại câu', f: 'Sửa lỗi' };
+const RS = { new: 'Mới', doing: 'Đang xử lý', done: 'Đã xử lý', rejected: 'Không phải lỗi' }, RT = { question: 'Câu hỏi', flashcard: 'Flashcard', other: 'Khác' };
+const TT = { questions: 'Câu hỏi', users: 'Người học', attempts: 'Lượt làm', flashcards: 'Flashcard', reports: 'Báo lỗi' };
+const ASUB = { 'cau-hoi': 'Ngân hàng câu hỏi', 'xep-hang': 'Xếp hạng', 'nguoi-hoc': 'Người học', 'bao-loi': 'Báo lỗi', flashcard: 'Flashcard', 'thung-rac': 'Thùng rác' };
+const fmtD = (d) => (d ? new Date(d).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+const trunc = (s, n) => { s = String(s ?? ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+const toLocal = (d) => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16); };
+const tenseOpts = T.map((t) => [t.id, t.vi]);
+let asub = 'cau-hoi', summ = {}, armKey = null;
+
+// Bấm hai lần cho thao tác không hoàn tác được: lần đầu "lên cò", 4 giây không bấm lại thì thôi.
+function armed(key, rerender) {
+  if (armKey === key) { armKey = null; return true; }
+  armKey = key; rerender(); setTimeout(() => { if (armKey === key) { armKey = null; rerender(); } }, 4000); return false;
+}
+
+function renderATabs() {
+  const n = { 'cau-hoi': summ.questions, 'xep-hang': summ.attempts, 'nguoi-hoc': summ.users, 'bao-loi': summ.reports_new, flashcard: summ.flashcards, 'thung-rac': summ.trash };
+  $('#aTabs').innerHTML = Object.entries(ASUB).map(([k, l]) => `<a href="#quan-tri/${k}" aria-current="${k === asub ? 'page' : 'false'}">${l}${n[k] != null ? `<span class="n ${k === 'bao-loi' && n[k] ? 'hot' : ''}" ${k === 'bao-loi' ? 'title="Báo lỗi mới"' : ''}>${n[k]}</span>` : ''}</a>`).join('');
+}
+async function loadSummary() { if (!(me && me.isAdmin)) return; try { summ = await api('/admin/summary'); } catch {} renderATabs(); }
+const LOADERS = { 'cau-hoi': () => { renderForm(); loadAdmin(); if (pendingEditQ) { editQuestionById(pendingEditQ); pendingEditQ = null; } }, 'xep-hang': () => loadAttempts(), 'nguoi-hoc': () => loadUsers(), 'bao-loi': () => loadReports(), flashcard: () => loadCardsAdmin(), 'thung-rac': () => loadTrash() };
+function showAdmin(sub) {
+  asub = ASUB[sub] ? sub : 'cau-hoi';
+  Object.keys(ASUB).forEach((k) => { $('#as-' + k).hidden = k !== asub; });
+  renderATabs(); loadSummary(); LOADERS[asub]();
+}
+// Sau khi thêm/sửa/xóa: cập nhật những phần khác của trang dùng chung dữ liệu.
+function touched(res) {
+  loadSummary();
+  if (res === 'questions') loadStats();
+  if (res === 'flashcards') loadCards();
+  if (res === 'users') allUsers = null;
+  if (res === 'attempts' || res === 'users') loadMine().then(renderGrid);
+}
+async function softDelete(res, ids, label, reload) {
+  ids = [].concat(ids);
+  try {
+    if (res === 'attempts' && ids.length > 1) await api('/admin/attempts/delete', { method: 'POST', body: { ids } });
+    else await api(`/admin/${res}/${ids[0]}`, { method: 'DELETE' });
+  } catch (err) { toast(err.message); return; }
+  reload(); touched(res);
+  toast(`Đã chuyển ${label} vào thùng rác.`, async () => {
+    let bad = 0; for (const id of ids) { try { await api(`/admin/trash/${res}/${id}/restore`, { method: 'POST' }); } catch { bad++; } }
+    reload(); touched(res); toast(bad ? `Khôi phục được ${ids.length - bad}/${ids.length}.` : 'Đã khôi phục.');
+  });
+}
+
+/* hộp thoại thêm/sửa dùng chung: rows = các hàng ô nhập, mỗi ô {n, l, type, opts, hint, ro, min} */
+let ed = null;
+function openEditor(cfg) { ed = cfg; renderEditor(); openOv('#edOv'); setTimeout(() => $('#edForm').querySelector('input:not([readonly]),select,textarea')?.focus(), 30); }
+function fieldHTML(f, v) {
+  const hint = f.hint ? ` <span class="hint">${f.hint}</span>` : '';
+  if (f.type === 'checkbox') return `<label class="chk"><input type="checkbox" name="${f.n}" ${v ? 'checked' : ''}> ${f.l}</label>`;
+  let input;
+  if (f.type === 'select') input = `<select name="${f.n}">${f.opts.map(([k, l]) => `<option value="${esc(k)}" ${String(v ?? '') === String(k) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  else if (f.type === 'textarea') input = `<textarea name="${f.n}" rows="${f.rows || 3}">${esc(v ?? '')}</textarea>`;
+  else input = `<input type="${f.type || 'text'}" name="${f.n}" value="${esc(v ?? '')}" ${f.ro ? 'readonly' : ''} ${f.min != null ? `min="${f.min}"` : ''} ${f.type === 'number' ? 'inputmode="numeric" step="1"' : ''} autocomplete="off">`;
+  return `<label>${f.l}${hint}${input}</label>`;
+}
+function renderEditor(err) {
+  const v = ed.values;
+  $('#edForm').innerHTML = `<h3 id="edT">${esc(ed.title)}</h3>${ed.note ? `<p class="small muted" style="margin:-8px 0 0">${esc(ed.note)}</p>` : ''}
+  ${ed.rows.map((row) => (row.length > 1 ? `<div class="grid${row.length === 2 ? 2 : 3}">${row.map((f) => fieldHTML(f, v[f.n])).join('')}</div>` : fieldHTML(row[0], v[row[0].n]))).join('')}
+  <p class="msg err" id="edErr" style="margin:0">${err ? esc(err) : ''}</p>
+  <div class="actions" style="margin-top:0"><button class="btn pri" type="submit">${ed.isNew ? 'Thêm' : 'Lưu thay đổi'}</button><button class="btn" type="button" data-close>Hủy</button></div>`;
+}
+function readEditor() { const f = $('#edForm'), out = {}; ed.rows.flat().forEach((fd) => { const el = f.elements[fd.n]; out[fd.n] = fd.type === 'checkbox' ? el.checked : el.value; }); return out; }
+$('#edForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); const vals = readEditor(), btn = $('#edForm [type=submit]'); btn.disabled = true; $('#edErr').textContent = '';
+  try { await ed.save(vals); closeOv('#edOv'); ed.after(); } catch (err) { $('#edErr').textContent = err.message; btn.disabled = false; }
+});
+
+/* ---------- ngân hàng câu hỏi ---------- */
 $('#aTense').innerHTML = '<option value="">Mọi thì</option>' + T.map((t) => `<option value="${t.id}">${t.vi}</option>`).join('');
 $('#bulk').value = JSON.stringify([
   { kind: 'mcq', level: 1, tense: 'ps', data: { q: 'She ___ to school by bike.', options: ['go', 'goes', 'going', 'is go'], answer: 1, explain: 'Thói quen → hiện tại đơn; she → goes.' } },
@@ -364,7 +482,7 @@ $('#bulk').value = JSON.stringify([
   { kind: 'essay', level: 2, tense: 'pp', data: { k: 'r', q: 'I started living here in 2020.', p: 'I have', a: ['i have lived here since 2020'], explain: '…' } },
   { kind: 'essay', level: 1, tense: 'pas', data: { k: 'f', q: 'He buyed a car last year.', a: ['bought'], explain: 'buy → bought.' } },
 ], null, 1);
-let edit = null, aList = [], aTimer, delArm = null;
+let edit = null, aList = [], aTimer, pendingEditQ = null;
 const blankQ = () => ({ kind: 'mcq', level: 1, tense: 'ps', data: { q: '', options: ['', '', '', ''], answer: 0, explain: '', k: 'v', a: [], p: '' }, active: true });
 function formHTML(q) {
   const d = q.data; const isM = q.kind === 'mcq';
@@ -380,12 +498,13 @@ function formHTML(q) {
     : `${d.k === 'r' ? `<label>Phần mở đầu cho sẵn <span class="hint">Ví dụ: I have</span><input name="p" value="${esc(d.p || '')}" required></label>` : ''}
     <label>Đáp án được chấp nhận <span class="hint">${d.k === 'v' ? 'Mỗi dòng một chỗ trống; nhiều đáp án đúng cho một chỗ thì ngăn bằng dấu | (ví dụ: has lived | has been living).' : 'Mỗi dòng một đáp án đúng (viết cả câu). Viết tắt như don\'t, haven\'t được tự hiểu.'}</span><textarea name="a" required>${esc(ansTxt)}</textarea></label>`}
   <label>Giải thích <span class="hint">Hiện sau khi trả lời.</span><textarea name="explain">${esc(d.explain || '')}</textarea></label>
+  <label class="chk"><input type="checkbox" name="active" ${q.active !== false ? 'checked' : ''}> Đang dùng (bỏ chọn để ẩn khỏi đề)</label>
   <div class="actions" style="margin-top:0"><button class="btn pri" type="submit">${edit ? 'Lưu thay đổi' : 'Thêm vào ngân hàng'}</button>${edit ? '<button class="btn" type="button" data-cancel>Hủy sửa</button>' : ''}<span class="msg" id="fMsg"></span></div>`;
 }
 let draft = blankQ();
 function readForm() {
   const f = $('#qForm'); const g = (n) => f.elements[n]?.value ?? '';
-  const kind = g('kind'), q = { kind, level: +g('level'), tense: g('tense'), data: {} };
+  const kind = g('kind'), q = { kind, level: +g('level'), tense: g('tense'), data: {}, active: f.elements.active ? f.elements.active.checked : true };
   if (kind === 'mcq') q.data = { q: g('q'), options: [0, 1, 2, 3].map((i) => g('o' + i)), answer: +(f.querySelector('input[name=answer]:checked')?.value ?? 0), explain: g('explain') };
   else {
     const k = g('k') || 'v'; const lines = g('a').split('\n').map((s) => s.trim()).filter(Boolean);
@@ -395,6 +514,14 @@ function readForm() {
   return q;
 }
 function renderForm() { $('#fTitle').textContent = edit ? `Sửa câu #${edit}` : 'Thêm câu hỏi'; $('#qForm').innerHTML = formHTML(draft); $('#qForm [data-cancel]')?.addEventListener('click', () => { edit = null; draft = blankQ(); renderForm(); }); }
+async function editQuestionById(id) {
+  try {
+    const q = (await api('/admin/questions?id=' + id)).questions[0];
+    if (!q) return toast(`Câu #${id} không còn trong ngân hàng (có thể đang ở thùng rác).`);
+    edit = q.id; draft = JSON.parse(JSON.stringify(q)); draft.data = { ...blankQ().data, ...draft.data }; renderForm();
+    $('#qForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } catch (err) { toast(err.message); }
+}
 $('#qForm').addEventListener('change', (e) => {
   if (!['kind', 'k'].includes(e.target.name)) return;
   const cur = readForm(); draft = { ...cur, data: { ...blankQ().data, ...cur.data } };
@@ -407,13 +534,13 @@ $('#qForm').addEventListener('submit', async (e) => {
     if (edit) await api('/admin/questions/' + edit, { method: 'PUT', body: q }); else await api('/admin/questions', { method: 'POST', body: q });
     const wasEdit = edit; edit = null; draft = { ...blankQ(), kind: q.kind, level: q.level, tense: q.tense, data: { ...blankQ().data, k: q.data.k || 'v' } }; renderForm();
     const m2 = $('#fMsg'); m2.className = 'msg ok'; m2.textContent = wasEdit ? `Đã lưu câu #${wasEdit}.` : 'Đã thêm câu hỏi mới.';
-    loadAdmin(); loadStats();
+    loadAdmin(); touched('questions');
   } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; }
 });
 $('#bulkGo').addEventListener('click', async () => {
   const m = $('#bulkMsg'); m.className = 'msg';
   let items; try { items = JSON.parse($('#bulk').value); } catch { m.className = 'msg err'; m.textContent = 'JSON chưa đúng cú pháp.'; return; }
-  try { const j = await api('/admin/questions/import', { method: 'POST', body: { items } }); m.className = 'msg ok'; m.textContent = `Đã nhập ${j.added} câu.`; loadAdmin(); loadStats(); }
+  try { const j = await api('/admin/questions/import', { method: 'POST', body: { items } }); m.className = 'msg ok'; m.textContent = `Đã nhập ${j.added} câu.`; loadAdmin(); touched('questions'); }
   catch (err) { m.className = 'msg err'; m.textContent = err.message; }
 });
 async function loadAdmin() {
@@ -422,36 +549,249 @@ async function loadAdmin() {
   try { aList = (await api('/admin/questions?' + p)).questions; renderAdmin(); } catch (err) { $('#aCount').textContent = err.message; }
 }
 function renderAdmin() {
-  $('#aStats').textContent = `Ngân hàng đang dùng: ${statN('mcq')} câu trắc nghiệm, ${statN('essay')} câu tự luận. Câu đã ẩn không xuất hiện trong đề nhưng vẫn giữ lại.`;
+  $('#aStats').textContent = `Đang dùng trong đề: ${statN('mcq')} câu trắc nghiệm, ${statN('essay')} câu tự luận. Câu đã ẩn không xuất hiện trong đề nhưng vẫn giữ lại; câu bị xóa nằm trong thùng rác.`;
   $('#aCount').textContent = `${aList.length} câu${aList.length >= 600 ? ' (hiện tối đa 600, hãy lọc thêm)' : ''}`;
   $('#qTable tbody').innerHTML = aList.map((q) => `<tr class="${q.active ? '' : 'off'}"><td class="n">${q.id}</td><td>${KIND_VI[q.kind]}${q.kind === 'essay' ? '<br><span class="small muted">' + EK_VI[q.data.k] + '</span>' : ''}</td><td>${LV[q.level]}</td><td>${TM[q.tense]?.vi || esc(q.tense)}</td><td class="qq">${esc(q.data.q)}${q.data.p ? ` <span class="muted">→ ${esc(q.data.p)} …</span>` : ''}<br><span class="small muted">Đáp án: ${esc(q.kind === 'mcq' ? q.data.options[q.data.answer] : q.data.k === 'v' ? q.data.a.map((x) => x[0]).join(' / ') : q.data.a[0])}</span></td>
-   <td><div class="acts"><button class="btn" type="button" data-edit="${q.id}">Sửa</button><button class="btn" type="button" data-tog="${q.id}">${q.active ? 'Ẩn' : 'Hiện lại'}</button><button class="btn danger" type="button" data-del="${q.id}">${delArm === q.id ? 'Bấm lần nữa để xóa' : 'Xóa'}</button></div></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Không có câu nào khớp bộ lọc.</td></tr>';
+   <td><div class="acts"><button class="btn" type="button" data-edit="${q.id}">Sửa</button><button class="btn" type="button" data-tog="${q.id}">${q.active ? 'Ẩn' : 'Hiện lại'}</button><button class="btn danger" type="button" data-del="${q.id}">Xóa</button></div></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Không có câu nào khớp bộ lọc.</td></tr>';
 }
 $('#qTable').addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.edit) { const q = aList.find((x) => x.id === +b.dataset.edit); edit = q.id; draft = JSON.parse(JSON.stringify(q)); draft.data = { ...blankQ().data, ...draft.data }; renderForm(); $('#qForm').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-  if (b.dataset.tog) { const q = aList.find((x) => x.id === +b.dataset.tog); try { await api('/admin/questions/' + q.id, { method: 'PUT', body: { active: !q.active } }); loadAdmin(); loadStats(); } catch (err) { alertRow(err.message); } return; }
-  if (b.dataset.del) { const id = +b.dataset.del; if (delArm !== id) { delArm = id; renderAdmin(); setTimeout(() => { if (delArm === id) { delArm = null; renderAdmin(); } }, 4000); return; }
-    delArm = null; try { await api('/admin/questions/' + id, { method: 'DELETE' }); loadAdmin(); loadStats(); } catch (err) { alertRow(err.message); } }
+  if (b.dataset.tog) { const q = aList.find((x) => x.id === +b.dataset.tog); try { await api('/admin/questions/' + q.id, { method: 'PUT', body: { active: !q.active } }); loadAdmin(); touched('questions'); } catch (err) { toast(err.message); } return; }
+  if (b.dataset.del) { const id = +b.dataset.del; if (edit === id) { edit = null; draft = blankQ(); renderForm(); } softDelete('questions', id, `câu #${id}`, loadAdmin); }
 });
-const alertRow = (m) => { $('#aCount').textContent = m; };
 ['#aKind', '#aLevel', '#aTense', '#aActive'].forEach((s) => $(s).addEventListener('change', loadAdmin));
 $('#aQ').addEventListener('input', () => { clearTimeout(aTimer); aTimer = setTimeout(loadAdmin, 300); });
+
+/* ---------- xếp hạng (lượt làm) ---------- */
+let atList = [], allUsers = null, atPreset = null;
+const userLabel = (u) => (u.name || u.email) + (u.name ? '' : ' (chưa đặt tên)');
+async function getUsers() { if (!allUsers) { try { allUsers = (await api('/admin/users')).users; } catch { return []; } } return allUsers; }
+async function loadAttempts() {
+  const cur = atPreset != null ? String(atPreset) : $('#atUser').value; atPreset = null;
+  const users = await getUsers();
+  $('#atUser').innerHTML = '<option value="">Mọi người học</option>' + users.map((u) => `<option value="${u.id}">${esc(userLabel(u))}</option>`).join('');
+  $('#atUser').value = users.some((u) => String(u.id) === cur) ? cur : '';
+  const p = new URLSearchParams(); [['user', '#atUser'], ['mode', '#atMode'], ['level', '#atLevel']].forEach(([k, s]) => { if ($(s).value) p.set(k, $(s).value); });
+  try { atList = (await api('/admin/attempts?' + p)).attempts; } catch (err) { $('#atCount').textContent = err.message; return; }
+  renderAttempts();
+}
+function renderAttempts() {
+  const filtered = $('#atUser').value || $('#atMode').value || $('#atLevel').value;
+  $('#atCount').textContent = `${atList.length} lượt${atList.length >= 500 ? ' (hiện 500 lượt mới nhất, hãy lọc thêm)' : ''}`;
+  const bb = $('#atBulk'), on = armKey === 'atBulk'; bb.hidden = !(filtered && atList.length); bb.classList.toggle('armed', on);
+  bb.textContent = on ? `Bấm lần nữa để xóa ${atList.length} lượt` : `Xóa ${atList.length} lượt đang hiện`;
+  $('#atTable tbody').innerHTML = atList.map((a) => `<tr><td class="n">${a.id}</td><td><b>${esc(a.user_name || a.user_email)}</b>${a.user_deleted ? ' <span class="pill mute">người học đã xóa</span>' : ''}</td><td>${MODE[a.mode]}${a.manual ? ' <span class="pill mute">nhập tay</span>' : ''}</td><td>${LV[a.level]}</td><td class="n">${a.score}/${a.total}</td><td class="n"><b>${a.pct}%</b></td><td class="n">${fmtT(a.duration)}</td><td style="white-space:nowrap">${fmtD(a.created_at)}</td>
+   <td><div class="acts"><button class="btn" type="button" data-edit="${a.id}">Sửa</button><button class="btn danger" type="button" data-del="${a.id}">Xóa</button></div></td></tr>`).join('') || '<tr><td colspan="9" class="muted">Không có lượt làm nào khớp bộ lọc.</td></tr>';
+}
+async function attemptEditor(a) {
+  const isNew = !a, users = await getUsers();
+  if (!users.length) return toast('Chưa có người học nào. Hãy thêm người học trước.');
+  openEditor({
+    isNew, title: isNew ? 'Thêm lượt làm' : `Sửa lượt làm #${a.id}`,
+    note: isNew ? 'Dùng để ghi điểm thủ công, ví dụ bài làm trên giấy. Lượt nhập tay không có thống kê theo từng thì.' : 'Điểm % được tính lại từ số câu đúng / tổng số câu.',
+    values: a ? { user_id: a.user_id, mode: a.mode, level: a.level || 1, score: a.score, total: a.total, duration: a.duration, created_at: toLocal(a.created_at) }
+      : { user_id: $('#atUser').value || users[0].id, mode: 'quiz', level: 1, score: '', total: 20, duration: 0, created_at: toLocal(new Date()) },
+    rows: [
+      [{ n: 'user_id', l: 'Người học', type: 'select', opts: users.map((u) => [u.id, userLabel(u)]) }],
+      [{ n: 'mode', l: 'Phần thi', type: 'select', opts: [['quiz', 'Trắc nghiệm'], ['essay', 'Tự luận'], ['mix', 'Tổng hợp']] }, { n: 'level', l: 'Mức độ', hint: 'bỏ qua nếu tổng hợp', type: 'select', opts: [[1, 'Dễ'], [2, 'Trung bình'], [3, 'Khó']] }],
+      [{ n: 'score', l: 'Số câu đúng', type: 'number', min: 0 }, { n: 'total', l: 'Tổng số câu', type: 'number', min: 1 }, { n: 'duration', l: 'Thời lượng (giây)', type: 'number', min: 0 }],
+      [{ n: 'created_at', l: 'Lúc làm', type: 'datetime-local' }],
+    ],
+    save: (v) => { const body = { ...v, created_at: v.created_at ? new Date(v.created_at).toISOString() : null }; return isNew ? api('/admin/attempts', { method: 'POST', body }) : api('/admin/attempts/' + a.id, { method: 'PUT', body }); },
+    after: () => { loadAttempts(); touched('attempts'); toast(isNew ? 'Đã thêm lượt làm.' : `Đã lưu lượt làm #${a.id}.`); },
+  });
+}
+$('#atNew').addEventListener('click', () => attemptEditor(null));
+['#atUser', '#atMode', '#atLevel'].forEach((s) => $(s).addEventListener('change', () => loadAttempts()));
+$('#atTable').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const a = atList.find((x) => x.id === +(b.dataset.edit || b.dataset.del)); if (!a) return;
+  if (b.dataset.edit) attemptEditor(a);
+  else softDelete('attempts', a.id, `lượt làm #${a.id} của ${a.user_name || a.user_email}`, () => loadAttempts());
+});
+$('#atBulk').addEventListener('click', () => {
+  if (!armed('atBulk', renderAttempts)) return;
+  const ids = atList.map((a) => a.id); softDelete('attempts', ids, `${ids.length} lượt làm`, () => loadAttempts());
+});
+
+/* ---------- người học ---------- */
+let usRows = [], usTimer;
+async function loadUsers() {
+  const p = new URLSearchParams(); if ($('#usQ').value.trim()) p.set('q', $('#usQ').value.trim()); if ($('#usStatus').value) p.set('status', $('#usStatus').value);
+  try { usRows = (await api('/admin/users?' + p)).users; } catch (err) { $('#usCount').textContent = err.message; return; }
+  if (!p.toString()) allUsers = usRows;
+  $('#usCount').textContent = `${usRows.length} người học`;
+  $('#usTable tbody').innerHTML = usRows.map((u) => `<tr><td class="n">${u.id}</td><td><b>${esc(u.name || '—')}</b>${u.isAdmin ? ' <span class="pill">quản trị</span>' : ''}${u.pending ? ' <span class="pill mute">chờ đăng nhập</span>' : ''}${me && u.id === me.id ? ' <span class="small muted">(bạn)</span>' : ''}</td><td style="overflow-wrap:anywhere">${esc(u.email)}</td><td class="n">${u.attempts}</td><td class="n">${u.best != null ? u.best + '%' : '—'}</td><td class="n">${u.avg != null ? u.avg + '%' : '—'}</td><td style="white-space:nowrap">${fmtD(u.last_attempt || u.last_login) || '—'}</td><td class="qq small">${esc(u.note || '')}</td>
+   <td><div class="acts"><button class="btn" type="button" data-edit="${u.id}">Sửa</button>${u.attempts ? `<button class="btn" type="button" data-att="${u.id}">Lượt làm</button>` : ''}${(me && u.id === me.id) || u.isAdmin ? '' : `<button class="btn danger" type="button" data-del="${u.id}">Xóa</button>`}</div></td></tr>`).join('') || '<tr><td colspan="9" class="muted">Không có người học nào khớp.</td></tr>';
+}
+function userEditor(u) {
+  const isNew = !u, canMail = isNew || u.pending;
+  openEditor({
+    isNew, title: isNew ? 'Thêm người học' : `Sửa người học #${u.id}`,
+    note: isNew ? 'Người này đăng nhập bằng Google với đúng Gmail dưới đây sẽ nhận tài khoản (kèm tên và ghi chú) bạn tạo.' : '',
+    values: u ? { email: u.email, name: u.name || '', note: u.note || '' } : { email: '', name: '', note: '' },
+    rows: [
+      [{ n: 'email', l: 'Gmail', type: 'email', ro: !canMail, hint: canMail ? '' : 'tự cập nhật từ Google khi đăng nhập' }],
+      [{ n: 'name', l: 'Tên hiển thị', hint: '2–24 ký tự, không trùng; để trống để người học tự đặt' }],
+      [{ n: 'note', l: 'Ghi chú', type: 'textarea', hint: 'chỉ quản trị thấy, ví dụ: lớp, nhóm' }],
+    ],
+    save: (v) => { const body = { name: v.name, note: v.note }; if (canMail) body.email = v.email; return isNew ? api('/admin/users', { method: 'POST', body }) : api('/admin/users/' + u.id, { method: 'PUT', body }); },
+    after: () => { loadUsers(); touched('users'); toast(isNew ? 'Đã thêm người học.' : 'Đã lưu.'); if (!isNew && me && u.id === me.id) api('/me').then((j) => { me = j.user; renderMe(); }).catch(() => {}); },
+  });
+}
+$('#usNew').addEventListener('click', () => userEditor(null));
+$('#usStatus').addEventListener('change', loadUsers);
+$('#usQ').addEventListener('input', () => { clearTimeout(usTimer); usTimer = setTimeout(loadUsers, 300); });
+$('#usTable').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const u = usRows.find((x) => x.id === +(b.dataset.edit || b.dataset.att || b.dataset.del)); if (!u) return;
+  if (b.dataset.edit) userEditor(u);
+  else if (b.dataset.att) { $('#atMode').value = ''; $('#atLevel').value = ''; atPreset = u.id; location.hash = 'quan-tri/xep-hang'; }
+  else softDelete('users', u.id, `người học “${u.name || u.email}”`, loadUsers);
+});
+
+/* ---------- báo lỗi ---------- */
+let rpList = [], rpTimer;
+async function loadReports() {
+  const p = new URLSearchParams(); [['status', '#rpStatus'], ['type', '#rpType'], ['q', '#rpQ']].forEach(([k, s]) => { const v = $(s).value.trim(); if (v) p.set(k, v); });
+  try { rpList = (await api('/admin/reports?' + p)).reports; } catch (err) { $('#rpCount').textContent = err.message; return; }
+  $('#rpCount').textContent = `${rpList.length} báo lỗi`;
+  $('#rpTable tbody').innerHTML = rpList.map((r) => `<tr><td class="n">${r.id}</td>
+   <td><select data-st="${r.id}" aria-label="Trạng thái báo lỗi #${r.id}">${Object.entries(RS).map(([k, l]) => `<option value="${k}" ${r.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+   <td>${RT[r.target_type]}${r.target_id ? ' #' + r.target_id : ''}${r.target_gone ? ' <span class="pill mute">đã xóa</span>' : ''}${r.target_text ? `<br><span class="small muted">${esc(trunc(r.target_text.replace(/\[\[|\]\]/g, ''), 90))}</span>` : ''}</td>
+   <td class="qq">${r.status === 'new' ? '<span class="pill new">mới</span> ' : ''}${esc(r.message)}${r.admin_note ? `<br><span class="small muted">Ghi chú: ${esc(r.admin_note)}</span>` : ''}</td>
+   <td>${esc(r.user_name || r.user_email || 'Khách')}</td><td style="white-space:nowrap">${fmtD(r.created_at)}</td>
+   <td><div class="acts"><button class="btn" type="button" data-edit="${r.id}">Sửa</button>${r.target_id && !r.target_gone ? `<button class="btn" type="button" data-open="${r.id}">Mở ${r.target_type === 'question' ? 'câu' : 'thẻ'}</button>` : ''}<button class="btn danger" type="button" data-del="${r.id}">Xóa</button></div></td></tr>`).join('') || '<tr><td colspan="7" class="muted">Không có báo lỗi nào khớp bộ lọc.</td></tr>';
+}
+const reportBody = (r) => ({ target_type: r.target_type, target_id: r.target_id ?? '', message: r.message, status: r.status, admin_note: r.admin_note || '' });
+function reportEditor(r) {
+  const isNew = !r;
+  openEditor({
+    isNew, title: isNew ? 'Ghi lỗi mới' : `Sửa báo lỗi #${r.id}`, note: '',
+    values: r ? reportBody(r) : { target_type: 'question', target_id: '', message: '', status: 'new', admin_note: '' },
+    rows: [
+      [{ n: 'target_type', l: 'Về', type: 'select', opts: Object.entries(RT) }, { n: 'target_id', l: 'Mã câu/thẻ', type: 'number', min: 1, hint: 'bỏ trống nếu “Khác”' }, { n: 'status', l: 'Trạng thái', type: 'select', opts: Object.entries(RS) }],
+      [{ n: 'message', l: 'Nội dung lỗi', type: 'textarea', rows: 3 }],
+      [{ n: 'admin_note', l: 'Ghi chú xử lý', type: 'textarea', rows: 2, hint: 'chỉ quản trị thấy' }],
+    ],
+    save: (v) => (isNew ? api('/admin/reports', { method: 'POST', body: v }) : api('/admin/reports/' + r.id, { method: 'PUT', body: v })),
+    after: () => { loadReports(); touched('reports'); toast(isNew ? 'Đã ghi lỗi mới.' : 'Đã lưu.'); },
+  });
+}
+async function openTarget(type, id) {
+  if (type === 'question') { pendingEditQ = id; location.hash = 'quan-tri/cau-hoi'; return; }
+  try { const c = (await api('/admin/flashcards?id=' + id)).cards[0]; if (c) cardEditor(c); else toast(`Thẻ #${id} không còn (có thể đang ở thùng rác).`); } catch (err) { toast(err.message); }
+}
+$('#rpNew').addEventListener('click', () => reportEditor(null));
+['#rpStatus', '#rpType'].forEach((s) => $(s).addEventListener('change', loadReports));
+$('#rpQ').addEventListener('input', () => { clearTimeout(rpTimer); rpTimer = setTimeout(loadReports, 300); });
+$('#rpTable').addEventListener('change', async (e) => {
+  const sel = e.target.closest('select[data-st]'); if (!sel) return; const r = rpList.find((x) => x.id === +sel.dataset.st);
+  try { await api('/admin/reports/' + r.id, { method: 'PUT', body: { ...reportBody(r), status: sel.value } }); toast(`Báo lỗi #${r.id}: ${RS[sel.value]}.`); loadReports(); touched('reports'); }
+  catch (err) { toast(err.message); sel.value = r.status; }
+});
+$('#rpTable').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const r = rpList.find((x) => x.id === +(b.dataset.edit || b.dataset.open || b.dataset.del)); if (!r) return;
+  if (b.dataset.edit) reportEditor(r);
+  else if (b.dataset.open) openTarget(r.target_type, r.target_id);
+  else softDelete('reports', r.id, `báo lỗi #${r.id}`, loadReports);
+});
+
+/* ---------- flashcard ---------- */
+let fcList = [], fcTimer;
+$('#fcTense').innerHTML = '<option value="">Mọi thì</option>' + T.map((t) => `<option value="${t.id}">${t.vi}</option>`).join('');
+$('#fcKind').innerHTML = '<option value="">Mọi loại thẻ</option>' + Object.entries(CK).map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
+async function loadCardsAdmin() {
+  const p = new URLSearchParams(); [['tense', '#fcTense'], ['kind', '#fcKind'], ['active', '#fcActive'], ['q', '#fcQ']].forEach(([k, s]) => { const v = $(s).value.trim(); if (v) p.set(k, v); });
+  try { fcList = (await api('/admin/flashcards?' + p)).cards; } catch (err) { $('#fcCount').textContent = err.message; return; }
+  $('#fcCount').textContent = `${fcList.length} thẻ · người học thấy thẻ theo thứ tự tăng dần`;
+  $('#fcTable tbody').innerHTML = fcList.map((c) => `<tr class="${c.active ? '' : 'off'}"><td class="n">${c.sort}<br><span class="small muted">#${c.id}</span></td><td>${TM[c.tense]?.vi || esc(c.tense)}</td><td>${CK[c.kind]}</td><td class="qq">${rich(c.front)}</td><td class="qq small back-pre">${rich(trunc(c.back, 220))}</td>
+   <td><div class="acts"><button class="btn" type="button" data-edit="${c.id}">Sửa</button><button class="btn" type="button" data-tog="${c.id}">${c.active ? 'Ẩn' : 'Hiện lại'}</button><button class="btn danger" type="button" data-del="${c.id}">Xóa</button></div></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Không có thẻ nào khớp bộ lọc.</td></tr>';
+}
+function cardEditor(c) {
+  const isNew = !c;
+  openEditor({
+    isNew, title: isNew ? 'Thêm thẻ flashcard' : `Sửa thẻ #${c.id}`,
+    note: 'Viết [[chữ]] để tô đậm. Thẻ công thức: mỗi dòng mặt sau là một công thức. Thẻ trường hợp dùng: mặt trước là câu ví dụ, dòng cuối mặt sau hiện chữ mờ (thường là bản dịch).',
+    values: c ? { tense: c.tense, kind: c.kind, sort: c.sort, active: c.active, front: c.front, back: c.back } : { tense: $('#fcTense').value || 'ps', kind: $('#fcKind').value || 'x', sort: '', active: true, front: '', back: '' },
+    rows: [
+      [{ n: 'tense', l: 'Thì', type: 'select', opts: tenseOpts }, { n: 'kind', l: 'Loại thẻ', type: 'select', opts: Object.entries(CK) }, { n: 'sort', l: 'Thứ tự', type: 'number', hint: 'trống = cuối' }],
+      [{ n: 'front', l: 'Mặt trước', type: 'textarea', rows: 2 }],
+      [{ n: 'back', l: 'Mặt sau', type: 'textarea', rows: 5 }],
+      [{ n: 'active', l: 'Đang dùng (bỏ chọn để ẩn với người học)', type: 'checkbox' }],
+    ],
+    save: (v) => (isNew ? api('/admin/flashcards', { method: 'POST', body: v }) : api('/admin/flashcards/' + c.id, { method: 'PUT', body: v })),
+    after: () => { if (asub === 'flashcard') loadCardsAdmin(); touched('flashcards'); toast(isNew ? 'Đã thêm thẻ.' : `Đã lưu thẻ #${c.id}.`); },
+  });
+}
+$('#fcNew').addEventListener('click', () => cardEditor(null));
+['#fcTense', '#fcKind', '#fcActive'].forEach((s) => $(s).addEventListener('change', loadCardsAdmin));
+$('#fcQ').addEventListener('input', () => { clearTimeout(fcTimer); fcTimer = setTimeout(loadCardsAdmin, 300); });
+$('#fcTable').addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const c = fcList.find((x) => x.id === +(b.dataset.edit || b.dataset.tog || b.dataset.del)); if (!c) return;
+  if (b.dataset.edit) cardEditor(c);
+  else if (b.dataset.tog) { try { await api('/admin/flashcards/' + c.id, { method: 'PUT', body: { active: !c.active } }); loadCardsAdmin(); touched('flashcards'); } catch (err) { toast(err.message); } }
+  else softDelete('flashcards', c.id, `thẻ #${c.id}`, loadCardsAdmin);
+});
+
+/* ---------- thùng rác ---------- */
+let trList = [];
+function trInfo(x) {
+  const e = x.extra || {};
+  if (x.type === 'questions') return `${KIND_VI[e.kind] || ''} · ${LV[e.level] || ''} · ${TM[e.tense]?.vi || e.tense}`;
+  if (x.type === 'users') return `${esc(e.email)} · ${e.attempts} lượt làm`;
+  if (x.type === 'attempts') return `${MODE[e.mode]} · ${LV[e.level]} · ${e.score}/${e.total} (${e.pct}%) · ${fmtD(e.at)}${e.userDeleted ? ' · <b>người học cũng đang ở thùng rác</b>' : ''}`;
+  if (x.type === 'flashcards') return `${CK[e.kind] || ''} · ${TM[e.tense]?.vi || e.tense}`;
+  return `${RT[e.type] || ''}${e.target ? ' #' + e.target : ''} · ${RS[e.status] || ''}`;
+}
+async function loadTrash() {
+  const t = $('#trType').value;
+  try { trList = (await api('/admin/trash' + (t ? '?type=' + t : ''))).items; } catch (err) { $('#trCount').textContent = err.message; return; }
+  renderTrash();
+}
+function renderTrash() {
+  $('#trCount').textContent = trList.length ? `${trList.length} mục` : '';
+  const eb = $('#trEmpty'), on = armKey === 'trEmpty'; eb.disabled = !trList.length; eb.classList.toggle('armed', on);
+  eb.textContent = on ? `Bấm lần nữa: xóa vĩnh viễn ${trList.length} mục` : $('#trType').value ? `Dọn sạch mục “${TT[$('#trType').value]}”` : 'Dọn sạch thùng rác';
+  $('#trTable tbody').innerHTML = trList.map((x) => { const k = x.type + ':' + x.id, on2 = armKey === 'p' + k; return `<tr><td><span class="pill">${TT[x.type]}</span> <span class="small muted">#${x.id}</span></td><td class="qq">${esc(trunc(String(x.label || '').replace(/\[\[|\]\]/g, ''), 140))}</td><td class="small">${trInfo(x)}</td><td style="white-space:nowrap">${fmtD(x.deleted_at)}</td><td>${esc(x.deleted_by_name || '—')}</td>
+   <td><div class="acts"><button class="btn" type="button" data-restore="${k}">Khôi phục</button><button class="btn danger ${on2 ? 'armed' : ''}" type="button" data-purge="${k}">${on2 ? 'Bấm lần nữa — mất hẳn' : 'Xóa vĩnh viễn'}</button></div></td></tr>`; }).join('')
+    || '<tr><td colspan="6" class="muted">Thùng rác trống.</td></tr>';
+}
+$('#trType').addEventListener('change', loadTrash);
+$('#trTable').addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const [type, id] = (b.dataset.restore || b.dataset.purge).split(':');
+  if (b.dataset.restore) {
+    try { await api(`/admin/trash/${type}/${id}/restore`, { method: 'POST' }); toast(`Đã khôi phục ${TT[type].toLowerCase()} #${id}.`); loadTrash(); touched(type); } catch (err) { toast(err.message); }
+  } else {
+    if (!armed('p' + type + ':' + id, renderTrash)) return;
+    try { await api(`/admin/trash/${type}/${id}`, { method: 'DELETE' }); toast(`Đã xóa vĩnh viễn ${TT[type].toLowerCase()} #${id}.`); loadTrash(); touched(type); } catch (err) { toast(err.message); }
+  }
+});
+$('#trEmpty').addEventListener('click', async () => {
+  if (!armed('trEmpty', renderTrash)) return;
+  const t = $('#trType').value;
+  try { const j = await api('/admin/trash' + (t ? '?type=' + t : ''), { method: 'DELETE' }); const n = Object.values(j.deleted).reduce((a, b) => a + b, 0); toast(`Đã xóa vĩnh viễn ${n} mục.`); loadTrash(); loadSummary(); }
+  catch (err) { toast(err.message); }
+});
 
 /* ===== điều hướng ===== */
 let view = 'flashcard'; const VIEWS = ['flashcard', 'lam-bai', 'xep-hang', 'quan-tri'];
 function route() {
-  const h = location.hash.slice(1); view = VIEWS.includes(h) ? h : 'flashcard';
+  const [h, sub] = location.hash.slice(1).split('/'); view = VIEWS.includes(h) ? h : 'flashcard';
   if (view === 'quan-tri' && !(me && me.isAdmin)) view = 'flashcard';
   VIEWS.forEach((v) => $('#v-' + v).classList.toggle('on', v === view));
   document.querySelectorAll('.tabs a').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === '#' + view ? 'page' : 'false'));
   if (view === 'lam-bai') { if (run) renderRun(); else renderSetup(); }
   if (view === 'xep-hang') loadBoard();
   if (view === 'flashcard') renderGrid();
-  if (view === 'quan-tri') { renderForm(); loadAdmin(); }
+  if (view === 'quan-tri') showAdmin(sub);
 }
 addEventListener('hashchange', route);
-function refreshAll() { renderGrid(); if (view === 'lam-bai' && !run) renderSetup(); if (view === 'xep-hang') loadBoard(); if (view === 'quan-tri') { if (!(me && me.isAdmin)) location.hash = 'flashcard'; else loadAdmin(); } }
+function refreshAll() { renderGrid(); if (view === 'lam-bai' && !run) renderSetup(); if (view === 'xep-hang') loadBoard(); if (view === 'quan-tri') { if (!(me && me.isAdmin)) location.hash = 'flashcard'; else showAdmin(asub); } }
 async function loadStats() { try { stats = (await api('/questions/stats')).stats; } catch {} if (view === 'lam-bai' && !run) renderSetup(); if (view === 'quan-tri') renderAdmin(); }
 
 /* ===== khởi động ===== */
@@ -460,7 +800,7 @@ renderMe(); renderGrid(); buildDeck(); route();
   try { cfg = await api('/config'); online = true; } catch { online = false; }
   if (token) { try { me = (await api('/me')).user; } catch { me = null; } }
   renderMe(); initGoogle();
-  await Promise.all([loadStats(), loadMine()]);
+  await Promise.all([loadStats(), loadMine(), loadCards()]);
   route();
 })();
 })();
