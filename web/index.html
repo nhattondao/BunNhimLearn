@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn 12 thì tiếng Anh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly teacher's notebook — clear, encouraging, exact.
+   IDEA: the student's exercise book, marked in fountain-pen blue and the teacher's red pen.
+   PICTURE: the 3×4 "bản đồ 12 thì" grid (past/present/future × 4 aspects), tinted by your own mastery.
+   COLOUR and TYPE: ink blue dominant, ruled pale-blue paper as support, red pen as the one sharp accent; Be Vietnam Pro throughout.
+   LAYOUT: blue title strip with three page tabs; each page (Flashcard, Làm bài, Bảng xếp hạng) stands alone. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1220);--paper:light-dark(#f2f5fc,#121a2e);--ink:light-dark(#141a2e,#e9edf8);--mute:light-dark(#566080,#9ba5c4);
+--blue:light-dark(#1c3ea3,#93abff);--bsoft:light-dark(#e3e9fb,#1b284d);--line:light-dark(#d6ddef,#26304f);
+--red:light-dark(#cc2238,#ff6f80);--rsoft:light-dark(#fde8eb,#3a1820);--ok:light-dark(#18744a,#5fd49a);--oksoft:light-dark(#e2f5ea,#123326);--card:light-dark(#ffffff,#161f36);--strip:light-dark(#1c3ea3,#101b3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}h2{font-size:clamp(24px,3vw,32px);font-weight:800}h3{font-size:20px;font-weight:700}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--bg)}.btn:disabled{opacity:.5;cursor:default}
+.muted{color:var(--mute)}.small{font-size:14px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--strip);color:#fff;padding:clamp(20px,3vw,36px) max(5vw,16px) 0}
+.top .row{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,48px);font-weight:800;line-height:1.05}
+.top p{margin:8px 0 0;max-width:62ch;opacity:.9}
+.me{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:8px 8px 8px 14px}
+.me b{font-weight:700}.me .btn{background:#fff;color:#142f80;border-color:#fff;min-height:40px;padding:6px 14px}.me .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}.mebtn{display:flex;gap:6px;flex-wrap:wrap}
+.sync{font-size:13px;opacity:.85;margin-top:2px;max-width:30ch}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:22px}
+.tabs a{flex:none;display:flex;align-items:center;padding:12px 18px;min-height:48px;text-decoration:none;color:rgba(255,255,255,.85);font-weight:600;border-radius:12px 12px 0 0}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--blue)}
+.view{display:none}.view.on{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--blue);color:var(--bg);border-color:var(--blue)}.chip:disabled{opacity:.45;cursor:default}
+select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:clamp(16px,2.5vw,28px)}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <h1>Ôn 12 thì tiếng Anh</h1>
+        <p>Flashcard theo từng trường hợp dùng; trắc nghiệm, tự luận và đề tổng hợp ở 3 mức độ. Đăng nhập Gmail để lưu điểm mỗi lần làm và so tiến bộ với bạn bè trên bảng xếp hạng.</p>
+      </div>
+      <div class="me" id="meBox">
+        <div id="meIn" hidden><div class="small" style="opacity:.8">Xin chào</div><b id="meName"></b><div class="sync" id="meMail"></div></div>
+        <div id="meOut"><div class="small" style="opacity:.9;margin-bottom:6px" id="sync">Đăng nhập Gmail để lưu điểm và lên bảng xếp hạng</div><div id="gbtn"></div><form id="devForm" hidden style="display:flex;gap:6px;margin-top:6px"><input class="inp" id="devMail" placeholder="email để chạy thử" style="width:12em;background:#fff;color:#141a2e"><button class="btn" type="submit">Vào</button></form></div>
+        <div class="mebtn" id="meBtns" hidden><button class="btn" id="nickBtn" type="button">Đổi tên</button><button class="btn ghost" id="outBtn" type="button">Đăng xuất</button></div>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Trang"><a href="#flashcard">Flashcard</a><a href="#lam-bai">Làm bài</a><a href="#xep-hang">Bảng xếp hạng</a><a href="#quan-tri" id="adminTab" hidden>Quản trị</a></nav>
+  </div>
+</header>
+
+<main>
+<!-- ================= TRANG FLASHCARD ================= -->
+<style>
+.mapband{background:var(--paper);background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--line) 31px 32px)}
+.maphead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:baseline;margin-bottom:14px}
+.grid12{display:grid;grid-template-columns:7.5em repeat(4,minmax(0,1fr));gap:8px}
+.gh{font-size:14px;font-weight:600;color:var(--mute);align-self:end;padding:0 4px}
+.rh{font-weight:800;color:var(--blue);align-self:center;font-size:17px}
+.cell{display:flex;flex-direction:column;gap:4px;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px;min-height:112px;box-shadow:0 2px 0 var(--line)}
+.cell:hover{border-color:var(--blue)}.cell[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 30%,transparent)}
+.cell .vi{font-weight:700;line-height:1.2}.cell .en{font-size:13px;color:var(--mute)}
+.cell code{font-family:inherit;font-size:13px;color:var(--blue);font-weight:600}
+.cell .m{margin-top:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.cell .bar{flex:1;height:6px;border-radius:3px;background:var(--bsoft);overflow:hidden}.cell .bar i{display:block;height:100%;background:var(--blue)}
+.cell.lo{background:var(--rsoft)}.cell.lo .bar i{background:var(--red)}.cell.hi{background:var(--bsoft)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute)}.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px;background:var(--c);border:1px solid var(--line)}
+@media(max-width:760px){.grid12{grid-template-columns:repeat(2,minmax(0,1fr))}.gh{display:none}.rh{grid-column:1/-1;margin-top:8px}.cell{min-height:100px}}
+.fl{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.fl{grid-template-columns:minmax(0,1fr)}}
+.fctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:16px}
+.scene{perspective:1200px;height:clamp(300px,42vw,380px)}
+.fc{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s ease;cursor:pointer;border:0;padding:0;background:none;text-align:left}
+.fc.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;padding:clamp(20px,3vw,32px);display:flex;flex-direction:column;overflow:auto;border:1.5px solid var(--line)}
+.front{background:var(--card);background-image:linear-gradient(to right,transparent 46px,color-mix(in srgb,var(--red) 35%,transparent) 46px 48px,transparent 48px),repeating-linear-gradient(to bottom,transparent 0 35px,var(--line) 35px 36px);padding-left:66px}
+.back{background:var(--bsoft);transform:rotateY(180deg)}
+.kind{font-size:13px;font-weight:600;color:var(--red);margin-bottom:10px}
+.ftxt{font-size:clamp(20px,2.6vw,26px);font-weight:600;line-height:1.35;margin:auto 0}
+.ftxt b,.btxt b{color:var(--blue)}
+.btxt{font-size:17px}.btxt h4{margin:0 0 6px;font-size:22px;color:var(--blue)}.btxt p{margin:6px 0}
+.fml{font-weight:600;color:var(--ink);background:var(--card);border-radius:8px;padding:6px 10px;margin:6px 0;display:block}
+.fnav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
+.fnav .g{display:flex;gap:8px;flex-wrap:wrap}
+.known{color:var(--ok);border-color:var(--ok)}.known[aria-pressed=true]{background:var(--ok);color:var(--bg)}
+.ref h3{color:var(--blue);margin-bottom:4px}.ref .en{color:var(--mute);margin:0 0 12px}
+.ref ol{padding-left:22px;margin:8px 0}.ref li{margin:0 0 10px}.ref li em{display:block;color:var(--mute);font-style:normal;font-size:15px}
+.ref .ex{display:block}.ref .ex b{color:var(--blue)}
+.note{background:var(--rsoft);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px}
+.prog{height:8px;background:var(--bsoft);border-radius:4px;overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--ok);transition:width .3s}
+</style>
+<section class="view" id="v-flashcard">
+  <div class="band mapband"><div class="wrap">
+    <div class="maphead">
+      <h2>Chọn thì để ôn</h2>
+      <div class="legend"><span style="--c:var(--rsoft)">Dưới 50% đúng — cần ôn</span><span style="--c:var(--card)">50–79%</span><span style="--c:var(--bsoft)">Từ 80% — vững</span></div>
+    </div>
+    <div class="grid12" id="grid12"></div>
+    <p class="small muted" style="margin:12px 0 0">Màu mỗi ô theo tỉ lệ đúng của bạn ở phần Làm bài. Bấm lại ô đang chọn để ôn tất cả các thì.</p>
+  </div></div>
+  <div class="band"><div class="wrap">
+    <div class="fctl">
+      <div class="chips" id="flLv" role="group" aria-label="Mức độ"></div>
+      <select id="flTense" aria-label="Chọn thì"></select>
+      <label class="small" style="display:flex;gap:6px;align-items:center;min-height:44px"><input type="checkbox" id="flOnly" style="width:20px;height:20px"> Chỉ thẻ chưa thuộc</label>
+      <button class="btn" id="flShuf" type="button">Trộn thẻ</button>
+    </div>
+    <div class="fl">
+      <div>
+        <div class="scene"><button class="fc" id="fc" type="button" aria-label="Lật thẻ"><div class="face front" id="fFront"></div><div class="face back" id="fBack"></div></button></div>
+        <div class="fnav">
+          <div class="g"><button class="btn" id="flPrev" type="button">← Trước</button><button class="btn pri" id="flFlip" type="button">Lật thẻ</button><button class="btn" id="flNext" type="button">Sau →</button></div>
+          <button class="btn known" id="flKnow" type="button" aria-pressed="false">Đánh dấu đã thuộc</button>
+        </div>
+        <p class="small muted" id="flCount" style="margin:12px 0 0"></p>
+        <div class="prog"><i id="flProg" style="width:0"></i></div>
+        <p class="small muted">Phím tắt: ← → chuyển thẻ, Space lật thẻ, K đánh dấu đã thuộc.</p>
+      </div>
+      <aside class="panel ref" id="flRef" aria-live="polite"></aside>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= TRANG LÀM BÀI ================= -->
+<style>
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 20px}
+@media(max-width:700px){.picks{grid-template-columns:minmax(0,1fr)}}
+.lvc{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:16px;min-height:44px;display:flex;flex-direction:column;gap:6px}
+.lvc[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 3px var(--bsoft)}
+.lvc b{font-size:20px;color:var(--blue)}.lvc span{font-size:15px;color:var(--mute)}.lvc small{font-size:13px;color:var(--ink);font-weight:600}
+.step{font-size:14px;font-weight:600;color:var(--red);margin-top:8px}
+.qhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute)}
+.qbar{height:8px;background:var(--bsoft);border-radius:4px;overflow:hidden;margin:10px 0 20px}.qbar i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.qtext{font-size:clamp(20px,2.4vw,26px);font-weight:600;line-height:1.4;margin:0 0 18px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{text-align:left;min-height:52px;padding:12px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:17px;display:flex;gap:10px;align-items:center}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bsoft);color:var(--blue);font-weight:700;font-size:14px}
+.opt.good{border-color:var(--ok);background:var(--oksoft)}.opt.bad{border-color:var(--red);background:var(--rsoft)}
+.fb{margin-top:18px;border-radius:12px;padding:14px 16px;border-left:5px solid var(--ok);background:var(--oksoft)}
+.fb.no{border-color:var(--red);background:var(--rsoft)}.fb b{display:block;margin-bottom:4px}
+.tg{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--bsoft);color:var(--blue);margin-right:6px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.inp{min-height:44px;font-size:17px;border:0;border-bottom:2px solid var(--blue);background:var(--paper);padding:6px 10px;border-radius:6px 6px 0 0;width:13em;max-width:100%}
+.inp.wide{width:100%}.inp.good{border-color:var(--ok);background:var(--oksoft)}.inp.bad{border-color:var(--red);background:var(--rsoft)}
+.esq{font-size:clamp(19px,2.2vw,23px);line-height:2.1;margin:0 0 12px}
+.orig{font-size:clamp(19px,2.2vw,23px);font-weight:600;margin:0 0 14px}
+.rw{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:19px}.rw .pre{font-weight:600;color:var(--blue)}.rw .inp{flex:1 1 14em}
+.score{display:flex;gap:24px;flex-wrap:wrap;align-items:baseline;margin:6px 0 18px}
+.score .big{font-size:clamp(44px,7vw,72px);font-weight:800;color:var(--blue);line-height:1}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rev li{margin-bottom:12px}.rev .y{color:var(--red);text-decoration:line-through}.rev .c{color:var(--ok);font-weight:600}
+.save{margin-top:14px;font-size:14px;padding:10px 14px;border-radius:10px;background:var(--paper)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view band" id="v-lam-bai"><div class="wrap"><div class="panel" id="testBox"></div></div></section>
+
+<!-- ================= TRANG BẢNG XẾP HẠNG ================= -->
+<style>
+.rfilter{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:14px 0 20px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--paper);border-radius:14px;padding:14px 16px}.tile b{display:block;font-size:clamp(26px,3.4vw,36px);font-weight:800;color:var(--blue);line-height:1.1}.tile span{font-size:14px;color:var(--mute)}
+.tile b.up{color:var(--ok)}.tile b.down{color:var(--red)}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:960px){.cols{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:280px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);text-align:center;padding:20px}
+.lg{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:8px 0}.lg span::before{content:"";display:inline-block;width:18px;height:3px;margin-right:6px;vertical-align:4px;background:var(--c)}
+.board tr.mine td{background:var(--bsoft)}.board tbody tr{cursor:pointer}.board tr.sel td{background:var(--rsoft)}
+.hb{height:10px;background:var(--bsoft);border-radius:5px;overflow:hidden;min-width:60px}.hb i{display:block;height:100%;background:var(--blue)}
+.weak li{margin-bottom:8px}.weak a{color:var(--blue);font-weight:600}
+textarea.code{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);padding:10px;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.how{margin:8px 0 0;padding-left:20px}.how li{margin-bottom:6px}
+</style>
+<section class="view band" id="v-xep-hang"><div class="wrap">
+  <h2>Bảng xếp hạng &amp; tiến bộ</h2>
+  <div class="rfilter">
+    <div class="chips" id="rMode" role="group" aria-label="Phần thi"></div>
+    <div class="chips" id="rLv" role="group" aria-label="Mức độ"></div>
+  </div>
+  <div class="panel">
+    <h3>Xếp hạng</h3>
+    <p class="small muted" id="boardNote" style="margin:4px 0 10px"></p>
+    <table class="board stack" id="board"><thead><tr><th>#</th><th>Người làm</th><th class="n">Số lần</th><th class="n">Gần nhất</th><th class="n">Cao nhất</th><th class="n">Trung bình</th><th class="n">Tiến bộ</th><th>Điểm cao nhất</th></tr></thead><tbody></tbody></table>
+    <p class="small muted" style="margin:10px 0 0">Bấm vào một người để vẽ đường điểm của họ cạnh đường của bạn.</p>
+  </div>
+  <div class="cols" style="margin-top:20px">
+    <div class="panel">
+      <h3>Tiến bộ qua từng lần làm</h3>
+      <div class="lg" id="chartLg"></div>
+      <div class="fig"><svg id="chart" role="img" aria-label="Biểu đồ điểm qua các lần làm"></svg><div class="empty" id="chartEmpty">Chưa có lần làm nào ở phần này.</div></div>
+    </div>
+    <div class="panel">
+      <div class="tiles" id="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+      <h3>Thì bạn cần ôn thêm</h3>
+      <ol class="weak" id="weak"></ol>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:20px">
+    <h3>Lịch sử các lần làm của bạn</h3>
+    <div class="scroll"><table id="hist"><thead><tr><th>Thời gian</th><th>Phần</th><th>Mức</th><th class="n">Đúng</th><th class="n">Điểm</th><th class="n">Thời lượng</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</div></section>
+<!-- ================= TRANG QUẢN TRỊ ================= -->
+<style>
+.afil{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.afil input{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:0 12px;font-size:16px;flex:1 1 14em}
+.qt td{font-size:15px}.qt .qq{max-width:46ch}.qt .off td{opacity:.5}
+.qt .acts{display:flex;gap:6px;flex-wrap:wrap}.qt .acts .btn{min-height:36px;padding:4px 10px;font-size:14px}
+.form{display:grid;gap:14px}.form label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.form input,.form textarea,.form select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:8px 12px;font-size:16px;font-weight:400}
+.form textarea{min-height:84px;resize:vertical}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:700px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.optrow{display:flex;gap:8px;align-items:center}.optrow input[type=radio]{width:22px;height:22px;flex:none;min-height:0}.optrow input[type=text]{flex:1}
+.hint{font-weight:400;color:var(--mute);font-size:13px}
+.msg{font-size:14px;font-weight:600}.msg.err{color:var(--red)}.msg.ok{color:var(--ok)}
+.danger{color:var(--red);border-color:var(--red)}
+</style>
+<section class="view band" id="v-quan-tri"><div class="wrap">
+  <h2>Quản trị ngân hàng câu hỏi</h2>
+  <p class="muted" id="aStats" style="margin:6px 0 0"></p>
+  <div class="cols" style="margin-top:18px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+    <div class="panel">
+      <h3 id="fTitle">Thêm câu hỏi</h3>
+      <form class="form" id="qForm" style="margin-top:12px"></form>
+    </div>
+    <div class="panel">
+      <h3>Nhập nhiều câu cùng lúc</h3>
+      <p class="small muted" style="margin:6px 0 10px">Dán một mảng JSON, mỗi phần tử có dạng giống mẫu dưới. Dùng khi cần thêm cả chục câu một lần.</p>
+      <textarea class="code" id="bulk" style="min-height:220px" spellcheck="false"></textarea>
+      <div class="actions" style="margin-top:10px"><button class="btn pri" type="button" id="bulkGo">Nhập vào ngân hàng</button><span class="msg" id="bulkMsg"></span></div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:20px">
+    <h3>Danh sách câu hỏi</h3>
+    <div class="afil">
+      <select id="aKind" aria-label="Loại"><option value="">Mọi loại</option><option value="mcq">Trắc nghiệm</option><option value="essay">Tự luận</option></select>
+      <select id="aLevel" aria-label="Mức"><option value="">Mọi mức</option><option value="1">Dễ</option><option value="2">Trung bình</option><option value="3">Khó</option></select>
+      <select id="aTense" aria-label="Thì"></select>
+      <select id="aActive" aria-label="Trạng thái"><option value="">Đang dùng &amp; đã ẩn</option><option value="true">Đang dùng</option><option value="false">Đã ẩn</option></select>
+      <input id="aQ" type="search" placeholder="Tìm theo nội dung…" aria-label="Tìm">
+    </div>
+    <p class="small muted" id="aCount"></p>
+    <div class="scroll"><table class="qt stack" id="qTable"><thead><tr><th class="n">#</th><th>Loại</th><th>Mức</th><th>Thì</th><th>Câu hỏi</th><th>Thao tác</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</div></section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(8,12,24,.55);display:none;place-items:center;padding:16px;z-index:50}.ov.on{display:grid}
+.dlg{background:var(--bg);border-radius:16px;padding:24px;width:min(440px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.dlg h3{margin-bottom:8px}.dlg .inp{width:100%;margin:12px 0 4px}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovT">
+  <form class="dlg" id="nickForm">
+    <h3 id="ovT">Tên hiển thị của bạn</h3>
+    <p class="small muted" style="margin:0">Tên này hiện trên bảng xếp hạng để bạn bè biết ai là ai. 2–24 ký tự, không trùng với người khác.</p><p class="small" id="nickErr" style="color:var(--red);margin:6px 0 0"></p>
+    <input class="inp" id="nickIn" maxlength="24" autocomplete="nickname" placeholder="Ví dụ: Minh Anh" required>
+    <div class="actions"><button class="btn pri" type="submit">Lưu tên</button><button class="btn" type="button" id="nickCancel">Để sau</button></div>
+  </form>
+</div>
+
+<script src="config.js"></script>
+<script src="tenses.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="app.js"></script>
+</body>
+</html>

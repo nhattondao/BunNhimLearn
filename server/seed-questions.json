@@ -1,0 +1,3610 @@
+[
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "ps",
+  "data": {
+   "q": "She ___ to school every day.",
+   "options": [
+    "go",
+    "goes",
+    "is going",
+    "went"
+   ],
+   "answer": 1,
+   "explain": "“Every day” chỉ thói quen → hiện tại đơn; chủ ngữ she số ít nên go → goes."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pc",
+  "data": {
+   "q": "Look! The baby ___.",
+   "options": [
+    "sleeps",
+    "is sleeping",
+    "slept",
+    "sleep"
+   ],
+   "answer": 1,
+   "explain": "“Look!” báo hiệu hành động đang diễn ra ngay lúc nói → hiện tại tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pas",
+  "data": {
+   "q": "I ___ my grandparents last weekend.",
+   "options": [
+    "visit",
+    "visited",
+    "have visited",
+    "am visiting"
+   ],
+   "answer": 1,
+   "explain": "“Last weekend” là mốc quá khứ xác định → quá khứ đơn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "ps",
+  "data": {
+   "q": "Water ___ at 100°C.",
+   "options": [
+    "boil",
+    "boils",
+    "is boiling",
+    "boiled"
+   ],
+   "answer": 1,
+   "explain": "Sự thật hiển nhiên → hiện tại đơn, chủ ngữ số ít thêm -s."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pac",
+  "data": {
+   "q": "They ___ football at 5 p.m. yesterday.",
+   "options": [
+    "played",
+    "were playing",
+    "are playing",
+    "play"
+   ],
+   "answer": 1,
+   "explain": "Thời điểm cụ thể trong quá khứ (5 p.m. yesterday) → quá khứ tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "fs",
+  "data": {
+   "q": "I think it ___ tomorrow.",
+   "options": [
+    "rains",
+    "will rain",
+    "rained",
+    "is raining"
+   ],
+   "answer": 1,
+   "explain": "“I think” + dự đoán không có căn cứ → tương lai đơn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "ps",
+  "data": {
+   "q": "___ you like coffee?",
+   "options": [
+    "Do",
+    "Does",
+    "Are",
+    "Is"
+   ],
+   "answer": 0,
+   "explain": "Câu hỏi hiện tại đơn với you dùng trợ động từ Do."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pc",
+  "data": {
+   "q": "He ___ TV now. He is doing his homework.",
+   "options": [
+    "doesn't watch",
+    "isn't watching",
+    "didn't watch",
+    "not watching"
+   ],
+   "answer": 1,
+   "explain": "“Now” → hiện tại tiếp diễn; phủ định: is + not + V-ing."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "ps",
+  "data": {
+   "q": "My father ___ in a bank.",
+   "options": [
+    "works",
+    "is work",
+    "working",
+    "work"
+   ],
+   "answer": 0,
+   "explain": "Công việc, sự thật lâu dài → hiện tại đơn; he → works."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pas",
+  "data": {
+   "q": "We ___ at home yesterday evening.",
+   "options": [
+    "are",
+    "were",
+    "was",
+    "be"
+   ],
+   "answer": 1,
+   "explain": "Quá khứ của be với we là were."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "fs",
+  "data": {
+   "q": "Look at those dark clouds! It ___ rain.",
+   "options": [
+    "will",
+    "is going to",
+    "rains",
+    "rained"
+   ],
+   "answer": 1,
+   "explain": "Dự đoán có căn cứ rõ ràng (mây đen) → be going to."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pas",
+  "data": {
+   "q": "I ___ him at the party last night.",
+   "options": [
+    "didn't see",
+    "don't see",
+    "didn't saw",
+    "not saw"
+   ],
+   "answer": 0,
+   "explain": "Phủ định quá khứ đơn: did not + động từ nguyên mẫu."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pas",
+  "data": {
+   "q": "While I was cooking, the phone ___.",
+   "options": [
+    "rang",
+    "was ringing",
+    "rings",
+    "has rung"
+   ],
+   "answer": 0,
+   "explain": "Hành động ngắn xen vào hành động đang diễn ra trong quá khứ → quá khứ đơn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "ps",
+  "data": {
+   "q": "The train ___ at 7:30 tomorrow morning.",
+   "options": [
+    "leave",
+    "leaves",
+    "left",
+    "has left"
+   ],
+   "answer": 1,
+   "explain": "Lịch trình cố định (tàu xe) → hiện tại đơn dù nói về tương lai."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pp",
+  "data": {
+   "q": "I ___ this film three times.",
+   "options": [
+    "see",
+    "saw",
+    "have seen",
+    "am seeing"
+   ],
+   "answer": 2,
+   "explain": "Trải nghiệm lặp lại tính đến nay, không có mốc thời gian → hiện tại hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "fs",
+  "data": {
+   "q": "“It's cold in here.” – “OK, I ___ the window.”",
+   "options": [
+    "close",
+    "will close",
+    "am closing",
+    "closed"
+   ],
+   "answer": 1,
+   "explain": "Quyết định tức thì ngay lúc nói → will."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pas",
+  "data": {
+   "q": "What ___ you do last Sunday?",
+   "options": [
+    "do",
+    "did",
+    "were",
+    "have"
+   ],
+   "answer": 1,
+   "explain": "“Last Sunday” → câu hỏi quá khứ đơn dùng did + V."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pc",
+  "data": {
+   "q": "She ___ English at the moment.",
+   "options": [
+    "studies",
+    "is studying",
+    "studied",
+    "study"
+   ],
+   "answer": 1,
+   "explain": "“At the moment” → hiện tại tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "ps",
+  "data": {
+   "q": "My brother usually ___ up early.",
+   "options": [
+    "get",
+    "gets",
+    "is getting",
+    "got"
+   ],
+   "answer": 1,
+   "explain": "“Usually” → thói quen → hiện tại đơn, he → gets."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pas",
+  "data": {
+   "q": "They ___ to London two years ago.",
+   "options": [
+    "move",
+    "moved",
+    "have moved",
+    "were moving"
+   ],
+   "answer": 1,
+   "explain": "“… ago” → quá khứ đơn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pc",
+  "data": {
+   "q": "Listen! Someone ___ the piano.",
+   "options": [
+    "plays",
+    "is playing",
+    "played",
+    "play"
+   ],
+   "answer": 1,
+   "explain": "“Listen!” → hành động đang diễn ra → hiện tại tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pp",
+  "data": {
+   "q": "I ___ my homework yet.",
+   "options": [
+    "didn't finish",
+    "haven't finished",
+    "don't finish",
+    "am not finishing"
+   ],
+   "answer": 1,
+   "explain": "“Yet” ở câu phủ định → hiện tại hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "q": "I ___ here since 2020.",
+   "options": [
+    "live",
+    "lived",
+    "have lived",
+    "am living"
+   ],
+   "answer": 2,
+   "explain": "“Since 2020”: bắt đầu trong quá khứ, kéo dài đến nay → hiện tại hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pap",
+  "data": {
+   "q": "When I arrived at the cinema, the film ___.",
+   "options": [
+    "already started",
+    "had already started",
+    "has already started",
+    "was already starting"
+   ],
+   "answer": 1,
+   "explain": "Phim bắt đầu trước khi tôi đến (cả hai đều trong quá khứ) → quá khứ hoàn thành cho hành động xảy ra trước."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "ppc",
+  "data": {
+   "q": "She ___ for two hours, so she is very tired now.",
+   "options": [
+    "has been running",
+    "runs",
+    "had run",
+    "is run"
+   ],
+   "answer": 0,
+   "explain": "Quá trình kéo dài đến hiện tại và để lại hậu quả (mệt) → hiện tại hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pap",
+  "data": {
+   "q": "By the time we got to the station, the train ___.",
+   "options": [
+    "left",
+    "had left",
+    "has left",
+    "was leaving"
+   ],
+   "answer": 1,
+   "explain": "“By the time + quá khứ đơn” → hành động trước đó dùng quá khứ hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "q": "___ you ever ___ to Da Lat?",
+   "options": [
+    "Did / go",
+    "Have / been",
+    "Were / gone",
+    "Had / been"
+   ],
+   "answer": 1,
+   "explain": "Hỏi trải nghiệm với ever → Have you ever been…?"
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "q": "I ___ my keys. I can't open the door.",
+   "options": [
+    "lost",
+    "have lost",
+    "had lost",
+    "was losing"
+   ],
+   "answer": 1,
+   "explain": "Kết quả còn ảnh hưởng hiện tại (không mở được cửa) → hiện tại hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "q": "This is the first time I ___ sushi.",
+   "options": [
+    "eat",
+    "ate",
+    "have eaten",
+    "had eaten"
+   ],
+   "answer": 2,
+   "explain": "“It’s/This is the first time…” → hiện tại hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pac",
+  "data": {
+   "q": "He ___ the report when the boss came in.",
+   "options": [
+    "was writing",
+    "wrote",
+    "has written",
+    "writes"
+   ],
+   "answer": 0,
+   "explain": "Hành động đang diễn ra (dài) thì hành động khác xen vào → quá khứ tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "q": "We ___ each other for ten years.",
+   "options": [
+    "know",
+    "knew",
+    "have known",
+    "are knowing"
+   ],
+   "answer": 2,
+   "explain": "“For ten years” đến nay → hiện tại hoàn thành; know là động từ trạng thái nên không dùng dạng tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pap",
+  "data": {
+   "q": "She ___ Paris before she moved there in 2019.",
+   "options": [
+    "had never visited",
+    "never visits",
+    "has never visited",
+    "is never visiting"
+   ],
+   "answer": 0,
+   "explain": "Việc “chưa từng đến” xảy ra trước một hành động quá khứ (moved in 2019) → quá khứ hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "fs",
+  "data": {
+   "q": "I ___ you as soon as I arrive.",
+   "options": [
+    "call",
+    "will call",
+    "am calling",
+    "called"
+   ],
+   "answer": 1,
+   "explain": "Mệnh đề chính nói về tương lai → will; mệnh đề as soon as dùng hiện tại đơn (arrive)."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "ps",
+  "data": {
+   "q": "If it ___ tomorrow, we will stay at home.",
+   "options": [
+    "will rain",
+    "rains",
+    "rained",
+    "is raining"
+   ],
+   "answer": 1,
+   "explain": "Mệnh đề if của câu điều kiện loại 1 dùng hiện tại đơn, không dùng will."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pac",
+  "data": {
+   "q": "While my mother ___ the dishes, my father was reading.",
+   "options": [
+    "washed",
+    "was washing",
+    "has washed",
+    "washes"
+   ],
+   "answer": 1,
+   "explain": "Hai hành động song song trong quá khứ → cả hai dùng quá khứ tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "ppc",
+  "data": {
+   "q": "How long ___ English?",
+   "options": [
+    "do you learn",
+    "have you been learning",
+    "are you learning",
+    "did you learn"
+   ],
+   "answer": 1,
+   "explain": "Hỏi “bao lâu” cho việc vẫn đang tiếp diễn → hiện tại hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "ppc",
+  "data": {
+   "q": "Sorry I'm late. ___ long?",
+   "options": [
+    "Do you wait",
+    "Had you waited",
+    "Have you been waiting",
+    "Were you waiting"
+   ],
+   "answer": 2,
+   "explain": "Việc chờ kéo dài đến tận lúc nói → hiện tại hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "q": "Up to now, we ___ five tests.",
+   "options": [
+    "do",
+    "did",
+    "have done",
+    "had done"
+   ],
+   "answer": 2,
+   "explain": "“Up to now” → hiện tại hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "q": "My sister ___ her phone three times this month.",
+   "options": [
+    "has lost",
+    "lost",
+    "loses",
+    "had lost"
+   ],
+   "answer": 0,
+   "explain": "“This month” chưa kết thúc + số lần → hiện tại hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pas",
+  "data": {
+   "q": "They ___ married in 2015.",
+   "options": [
+    "got",
+    "have got",
+    "had got",
+    "get"
+   ],
+   "answer": 0,
+   "explain": "Mốc quá khứ xác định (in 2015) → quá khứ đơn, không dùng hiện tại hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "q": "I ___ in this company since I ___ university.",
+   "options": [
+    "have worked / left",
+    "worked / have left",
+    "work / left",
+    "have worked / have left"
+   ],
+   "answer": 0,
+   "explain": "Mệnh đề chính trước since → hiện tại hoàn thành; sau since là mốc quá khứ → quá khứ đơn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "papc",
+  "data": {
+   "q": "The children were tired because they ___ all afternoon.",
+   "options": [
+    "had been playing",
+    "have been playing",
+    "were played",
+    "play"
+   ],
+   "answer": 0,
+   "explain": "Giải thích nguyên nhân của tình trạng trong quá khứ (were tired) → quá khứ hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "fc",
+  "data": {
+   "q": "Please don't call at 7 p.m. tomorrow. We ___ dinner then.",
+   "options": [
+    "will have",
+    "will be having",
+    "have had",
+    "had"
+   ],
+   "answer": 1,
+   "explain": "Đang diễn ra tại một thời điểm cụ thể trong tương lai → tương lai tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "fp",
+  "data": {
+   "q": "By next month, I ___ this course.",
+   "options": [
+    "finish",
+    "will finish",
+    "will have finished",
+    "have finished"
+   ],
+   "answer": 2,
+   "explain": "“By + mốc tương lai” → tương lai hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "fp",
+  "data": {
+   "q": "By 2030, scientists ___ a cure for this disease.",
+   "options": [
+    "will find",
+    "will have found",
+    "have found",
+    "are finding"
+   ],
+   "answer": 1,
+   "explain": "“By 2030”: hoàn thành trước mốc tương lai → tương lai hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "fpc",
+  "data": {
+   "q": "By the end of this year, she ___ English for ten years.",
+   "options": [
+    "will learn",
+    "will be learning",
+    "will have been learning",
+    "has learnt"
+   ],
+   "answer": 2,
+   "explain": "Mốc tương lai + “for ten years” nhấn mạnh quá trình → tương lai hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "fc",
+  "data": {
+   "q": "This time next week, I ___ on a beach in Nha Trang.",
+   "options": [
+    "lie",
+    "will lie",
+    "will be lying",
+    "will have lain"
+   ],
+   "answer": 2,
+   "explain": "“This time next week” → đang diễn ra tại thời điểm tương lai → tương lai tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "papc",
+  "data": {
+   "q": "He ___ for three hours when the rain finally stopped.",
+   "options": [
+    "had been walking",
+    "has been walking",
+    "was walking",
+    "walked"
+   ],
+   "answer": 0,
+   "explain": "Quá trình kéo dài (for three hours) trước một hành động quá khứ → quá khứ hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "ppc",
+  "data": {
+   "q": "“Why are your hands so dirty?” – “I ___ the car.”",
+   "options": [
+    "repair",
+    "have been repairing",
+    "had repaired",
+    "will repair"
+   ],
+   "answer": 1,
+   "explain": "Hành động vừa kết thúc để lại dấu vết ở hiện tại (tay bẩn) → hiện tại hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "pp",
+  "data": {
+   "q": "I ___ three chapters of the book so far.",
+   "options": [
+    "have read",
+    "have been reading",
+    "read",
+    "had read"
+   ],
+   "answer": 0,
+   "explain": "Nêu số lượng đã hoàn thành (three chapters) → hiện tại hoàn thành, không dùng dạng tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "pap",
+  "data": {
+   "q": "She ___ the house before she ___ it.",
+   "options": [
+    "had never seen / bought",
+    "never saw / had bought",
+    "has never seen / buys",
+    "was never seeing / had bought"
+   ],
+   "answer": 0,
+   "explain": "Việc “chưa từng thấy” xảy ra trước việc mua → quá khứ hoàn thành + quá khứ đơn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "pap",
+  "data": {
+   "q": "Hardly ___ home when it started to rain.",
+   "options": [
+    "had I got",
+    "I had got",
+    "did I get",
+    "have I got"
+   ],
+   "answer": 0,
+   "explain": "Đảo ngữ Hardly … when: Hardly + had + S + V3 … when + quá khứ đơn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "pap",
+  "data": {
+   "q": "No sooner ___ than the phone rang.",
+   "options": [
+    "had she sat down",
+    "she had sat down",
+    "did she sit down",
+    "she sat down"
+   ],
+   "answer": 0,
+   "explain": "Đảo ngữ No sooner … than: No sooner + had + S + V3 … than + quá khứ đơn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "pas",
+  "data": {
+   "q": "It is five years since I last ___ him.",
+   "options": [
+    "see",
+    "saw",
+    "have seen",
+    "had seen"
+   ],
+   "answer": 1,
+   "explain": "Cấu trúc It is + khoảng thời gian + since + S + last + quá khứ đơn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "fp",
+  "data": {
+   "q": "I ___ this book by the time you come back.",
+   "options": [
+    "will finish",
+    "will have finished",
+    "finish",
+    "had finished"
+   ],
+   "answer": 1,
+   "explain": "“By the time + hiện tại đơn” → mệnh đề chính dùng tương lai hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "papc",
+  "data": {
+   "q": "When she came in, I could tell she ___ — her eyes were red.",
+   "options": [
+    "cried",
+    "had been crying",
+    "has cried",
+    "was crying"
+   ],
+   "answer": 1,
+   "explain": "Dấu vết của quá trình vừa diễn ra trước một thời điểm quá khứ → quá khứ hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "ppc",
+  "data": {
+   "q": "“Have you finished the report?” – “Not yet. I ___ on it all morning.”",
+   "options": [
+    "have been working",
+    "had worked",
+    "worked",
+    "am working"
+   ],
+   "answer": 0,
+   "explain": "Nhấn mạnh quá trình kéo dài đến hiện tại và chưa xong → hiện tại hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "pap",
+  "data": {
+   "q": "When Mary got home, she realised she ___ her keys at the office.",
+   "options": [
+    "left",
+    "had left",
+    "has left",
+    "was leaving"
+   ],
+   "answer": 1,
+   "explain": "Việc để quên chìa khóa xảy ra trước việc về nhà và nhận ra → quá khứ hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "pp",
+  "data": {
+   "q": "She ___ a lot of weight since she started jogging.",
+   "options": [
+    "lost",
+    "has lost",
+    "had lost",
+    "is losing"
+   ],
+   "answer": 1,
+   "explain": "Mệnh đề chính trước since + quá khứ đơn → hiện tại hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "fp",
+  "data": {
+   "q": "The film ___ by the time we arrive at the cinema.",
+   "options": [
+    "will have started",
+    "will start",
+    "starts",
+    "has started"
+   ],
+   "answer": 0,
+   "explain": "“By the time we arrive” (tương lai) → tương lai hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "pc",
+  "data": {
+   "q": "He ___ about his job! It's so annoying.",
+   "options": [
+    "always complains",
+    "is always complaining",
+    "has always complained",
+    "always complained"
+   ],
+   "answer": 1,
+   "explain": "Phàn nàn về thói quen gây khó chịu → hiện tại tiếp diễn với always."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "ps",
+  "data": {
+   "q": "Which sentence is correct?",
+   "options": [
+    "I am knowing the answer.",
+    "I know the answer.",
+    "I have been knowing the answer for hours.",
+    "I was knowing her well."
+   ],
+   "answer": 1,
+   "explain": "Know là động từ trạng thái, không dùng ở các thì tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "pas",
+  "data": {
+   "q": "Which sentence is correct?",
+   "options": [
+    "I have seen him yesterday.",
+    "I saw him yesterday.",
+    "I had seen him yesterday.",
+    "I have been seeing him yesterday."
+   ],
+   "answer": 1,
+   "explain": "“Yesterday” là mốc quá khứ xác định → chỉ dùng quá khứ đơn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "papc",
+  "data": {
+   "q": "How long ___ before you found the right job?",
+   "options": [
+    "had you been looking",
+    "have you been looking",
+    "are you looking",
+    "did you look"
+   ],
+   "answer": 0,
+   "explain": "Quá trình kéo dài trước một hành động quá khứ (found) → quá khứ hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "ppc",
+  "data": {
+   "q": "Nam ___ the guitar since he was six, and he still practises every day.",
+   "options": [
+    "has been playing",
+    "had played",
+    "played",
+    "plays"
+   ],
+   "answer": 0,
+   "explain": "Bắt đầu từ quá khứ, vẫn đang tiếp diễn (still practises) → hiện tại hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "pac",
+  "data": {
+   "q": "“What ___ at this time yesterday?” – “I was having dinner.”",
+   "options": [
+    "did you do",
+    "were you doing",
+    "have you done",
+    "had you done"
+   ],
+   "answer": 1,
+   "explain": "“At this time yesterday” → quá khứ tiếp diễn, khớp với câu trả lời was having."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "ps",
+  "data": {
+   "q": "Tom ___ coffee. He prefers tea.",
+   "options": [
+    "doesn't like",
+    "don't like",
+    "isn't liking",
+    "not likes"
+   ],
+   "answer": 0,
+   "explain": "Phủ định hiện tại đơn với he: doesn't + V nguyên mẫu; like là động từ trạng thái nên không dùng tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pc",
+  "data": {
+   "q": "“Where's Lan?” – “She ___ a shower.”",
+   "options": [
+    "has",
+    "is having",
+    "had",
+    "have"
+   ],
+   "answer": 1,
+   "explain": "Việc đang diễn ra ngay lúc nói → hiện tại tiếp diễn (have a shower là hành động nên được dùng tiếp diễn)."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pas",
+  "data": {
+   "q": "Shakespeare ___ many famous plays.",
+   "options": [
+    "writes",
+    "wrote",
+    "has written",
+    "was writing"
+   ],
+   "answer": 1,
+   "explain": "Người đã mất, việc hoàn toàn thuộc về quá khứ → quá khứ đơn, không dùng hiện tại hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "ps",
+  "data": {
+   "q": "How often ___ your teeth?",
+   "options": [
+    "do you brush",
+    "are you brushing",
+    "did you brush",
+    "you brush"
+   ],
+   "answer": 0,
+   "explain": "“How often” hỏi tần suất, thói quen → hiện tại đơn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pac",
+  "data": {
+   "q": "“What were you doing when I called?” – “I ___ a shower.”",
+   "options": [
+    "took",
+    "was taking",
+    "am taking",
+    "take"
+   ],
+   "answer": 1,
+   "explain": "Đang diễn ra thì có hành động khác xen vào (I called) → quá khứ tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "fs",
+  "data": {
+   "q": "“I'm hungry.” – “Wait, I ___ you a sandwich.”",
+   "options": [
+    "make",
+    "will make",
+    "made",
+    "am make"
+   ],
+   "answer": 1,
+   "explain": "Quyết định tức thì / lời đề nghị → will + V."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pas",
+  "data": {
+   "q": "___ she at school yesterday?",
+   "options": [
+    "Is",
+    "Was",
+    "Were",
+    "Did"
+   ],
+   "answer": 1,
+   "explain": "“Yesterday” → quá khứ của be; she đi với was."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "ps",
+  "data": {
+   "q": "The shop ___ at 9 a.m. every day.",
+   "options": [
+    "open",
+    "opens",
+    "is opening",
+    "opened"
+   ],
+   "answer": 1,
+   "explain": "Lịch hoạt động cố định, lặp lại mỗi ngày → hiện tại đơn, chủ ngữ số ít thêm -s."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pc",
+  "data": {
+   "q": "Please turn down the music. I ___ to sleep.",
+   "options": [
+    "try",
+    "am trying",
+    "tried",
+    "tries"
+   ],
+   "answer": 1,
+   "explain": "Việc đang diễn ra lúc nói → hiện tại tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pas",
+  "data": {
+   "q": "Mozart ___ in 1756.",
+   "options": [
+    "is born",
+    "was born",
+    "born",
+    "has been born"
+   ],
+   "answer": 1,
+   "explain": "Năm sinh là mốc quá khứ → was/were born."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "fs",
+  "data": {
+   "q": "Maybe she ___ late tonight.",
+   "options": [
+    "comes",
+    "will come",
+    "came",
+    "is come"
+   ],
+   "answer": 1,
+   "explain": "“Maybe” + dự đoán không chắc chắn → tương lai đơn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pac",
+  "data": {
+   "q": "It ___ when I left home this morning, so I took an umbrella.",
+   "options": [
+    "rained",
+    "was raining",
+    "rains",
+    "is raining"
+   ],
+   "answer": 1,
+   "explain": "Hành động nền đang diễn ra khi hành động khác xảy ra → quá khứ tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "ps",
+  "data": {
+   "q": "Cats ___ fish.",
+   "options": [
+    "likes",
+    "like",
+    "are liking",
+    "liked"
+   ],
+   "answer": 1,
+   "explain": "Sở thích chung, sự thật → hiện tại đơn; cats số nhiều nên không thêm -s."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pc",
+  "data": {
+   "q": "We ___ for the exam this week, so we can't go out.",
+   "options": [
+    "study",
+    "are studying",
+    "studied",
+    "studies"
+   ],
+   "answer": 1,
+   "explain": "Việc tạm thời trong giai đoạn hiện tại (this week) → hiện tại tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pas",
+  "data": {
+   "q": "Last summer we ___ to Phu Quoc by plane.",
+   "options": [
+    "travel",
+    "travelled",
+    "have travelled",
+    "were travel"
+   ],
+   "answer": 1,
+   "explain": "“Last summer” → quá khứ đơn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "fs",
+  "data": {
+   "q": "“Will you come to my party?” – “Yes, I ___.”",
+   "options": [
+    "will",
+    "do",
+    "am",
+    "won't"
+   ],
+   "answer": 0,
+   "explain": "Trả lời ngắn cho câu hỏi Will…? → Yes, I will."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pp",
+  "data": {
+   "q": "She ___ just ___ her lunch.",
+   "options": [
+    "has / eaten",
+    "have / eaten",
+    "is / eating",
+    "did / eat"
+   ],
+   "answer": 0,
+   "explain": "“Just” (vừa mới) → hiện tại hoàn thành; she → has + V3."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pac",
+  "data": {
+   "q": "They ___ TV at 9 o'clock last night.",
+   "options": [
+    "watched",
+    "were watching",
+    "are watching",
+    "was watching"
+   ],
+   "answer": 1,
+   "explain": "Thời điểm cụ thể trong quá khứ → quá khứ tiếp diễn; they → were."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "ps",
+  "data": {
+   "q": "My best friend ___ in Da Nang.",
+   "options": [
+    "live",
+    "lives",
+    "living",
+    "are living"
+   ],
+   "answer": 1,
+   "explain": "Sự thật lâu dài → hiện tại đơn; chủ ngữ số ít → lives."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 1,
+  "tense": "pc",
+  "data": {
+   "q": "Hurry up! The bus ___.",
+   "options": [
+    "comes",
+    "is coming",
+    "came",
+    "come"
+   ],
+   "answer": 1,
+   "explain": "“Hurry up!” → việc đang diễn ra ngay lúc nói → hiện tại tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "q": "I ___ him since we left school.",
+   "options": [
+    "didn't see",
+    "haven't seen",
+    "don't see",
+    "hadn't seen"
+   ],
+   "answer": 1,
+   "explain": "Mệnh đề chính trước since + mốc quá khứ → hiện tại hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pas",
+  "data": {
+   "q": "When ___ to Hanoi?",
+   "options": [
+    "have you moved",
+    "did you move",
+    "do you move",
+    "had you moved"
+   ],
+   "answer": 1,
+   "explain": "Câu hỏi When hỏi thời điểm cụ thể → quá khứ đơn, không dùng hiện tại hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pap",
+  "data": {
+   "q": "I couldn't get in because I ___ my key.",
+   "options": [
+    "lost",
+    "had lost",
+    "have lost",
+    "was losing"
+   ],
+   "answer": 1,
+   "explain": "Việc mất chìa khóa xảy ra trước việc không vào được (đều trong quá khứ) → quá khứ hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "ppc",
+  "data": {
+   "q": "It ___ all day. The streets are flooded.",
+   "options": [
+    "rains",
+    "has been raining",
+    "rained",
+    "had rained"
+   ],
+   "answer": 1,
+   "explain": "Kéo dài cả ngày đến hiện tại và để lại hậu quả (đường ngập) → hiện tại hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "q": "Have you finished your project ___?",
+   "options": [
+    "already",
+    "yet",
+    "since",
+    "ago"
+   ],
+   "answer": 1,
+   "explain": "Trong câu hỏi hiện tại hoàn thành, “yet” đứng cuối câu (= chưa)."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "q": "She has worked here ___ ten years.",
+   "options": [
+    "since",
+    "for",
+    "ago",
+    "during"
+   ],
+   "answer": 1,
+   "explain": "Khoảng thời gian (ten years) → for; since đi với mốc."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pac",
+  "data": {
+   "q": "I ___ along the street when I met an old friend.",
+   "options": [
+    "walked",
+    "was walking",
+    "have walked",
+    "had walked"
+   ],
+   "answer": 1,
+   "explain": "Hành động dài đang diễn ra thì hành động ngắn xen vào → quá khứ tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pap",
+  "data": {
+   "q": "She told me she ___ that film before.",
+   "options": [
+    "saw",
+    "had seen",
+    "has seen",
+    "sees"
+   ],
+   "answer": 1,
+   "explain": "Việc xem phim xảy ra trước lúc cô ấy kể (told) → quá khứ hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "fc",
+  "data": {
+   "q": "Don't call me at 8 tonight. I ___ my favourite show.",
+   "options": [
+    "will watch",
+    "will be watching",
+    "watch",
+    "will have watched"
+   ],
+   "answer": 1,
+   "explain": "Đang diễn ra tại thời điểm cụ thể trong tương lai → tương lai tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "fs",
+  "data": {
+   "q": "We ___ a picnic next Sunday — we've already bought the food.",
+   "options": [
+    "will have",
+    "are going to have",
+    "had",
+    "have had"
+   ],
+   "answer": 1,
+   "explain": "Dự định đã có từ trước (đã mua đồ ăn) → be going to."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "q": "How many cups of coffee ___ today?",
+   "options": [
+    "did you drink",
+    "have you drunk",
+    "do you drink",
+    "had you drunk"
+   ],
+   "answer": 1,
+   "explain": "“Today” chưa kết thúc + hỏi số lượng → hiện tại hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pc",
+  "data": {
+   "q": "My brother ___ in London at the moment, but he usually lives in Hue.",
+   "options": [
+    "stays",
+    "is staying",
+    "stayed",
+    "has stayed"
+   ],
+   "answer": 1,
+   "explain": "Tình huống tạm thời (at the moment) khác với thói quen thường ngày → hiện tại tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "q": "I ___ to Japan twice.",
+   "options": [
+    "went",
+    "have been",
+    "have gone",
+    "had gone"
+   ],
+   "answer": 1,
+   "explain": "Trải nghiệm (đã đến và đã về) → have been to; have gone to nghĩa là đã đi và chưa về."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pas",
+  "data": {
+   "q": "I ___ my wallet yesterday, but I found it this morning.",
+   "options": [
+    "lost",
+    "have lost",
+    "had lost",
+    "was losing"
+   ],
+   "answer": 0,
+   "explain": "“Yesterday” là mốc quá khứ và kết quả không còn (đã tìm thấy) → quá khứ đơn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "ppc",
+  "data": {
+   "q": "They ___ the house for weeks, and it still isn't finished.",
+   "options": [
+    "are painting",
+    "have been painting",
+    "painted",
+    "had painted"
+   ],
+   "answer": 1,
+   "explain": "Quá trình kéo dài nhiều tuần đến nay, vẫn chưa xong → hiện tại hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pap",
+  "data": {
+   "q": "By the time I arrived at the party, most guests ___.",
+   "options": [
+    "left",
+    "had left",
+    "have left",
+    "leave"
+   ],
+   "answer": 1,
+   "explain": "“By the time + quá khứ đơn” → việc xảy ra trước dùng quá khứ hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "fs",
+  "data": {
+   "q": "If you study hard, you ___ the exam.",
+   "options": [
+    "pass",
+    "will pass",
+    "passed",
+    "would pass"
+   ],
+   "answer": 1,
+   "explain": "Câu điều kiện loại 1: If + hiện tại đơn, mệnh đề chính will + V."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pac",
+  "data": {
+   "q": "What ___ when the lights went out?",
+   "options": [
+    "did you do",
+    "were you doing",
+    "have you done",
+    "do you do"
+   ],
+   "answer": 1,
+   "explain": "Hỏi việc đang diễn ra lúc hành động khác xen vào → quá khứ tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "q": "This is the most delicious cake I ___.",
+   "options": [
+    "ever eat",
+    "have ever eaten",
+    "ever ate",
+    "had ever eaten"
+   ],
+   "answer": 1,
+   "explain": "So sánh nhất + ever → hiện tại hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 2,
+  "tense": "fc",
+  "data": {
+   "q": "When you arrive tomorrow, we ___ for you at the gate.",
+   "options": [
+    "wait",
+    "will be waiting",
+    "waited",
+    "have waited"
+   ],
+   "answer": 1,
+   "explain": "Đang diễn ra khi một hành động khác xảy ra trong tương lai → tương lai tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "fpc",
+  "data": {
+   "q": "By the time she graduates, she ___ at this university for five years.",
+   "options": [
+    "will study",
+    "will be studying",
+    "will have been studying",
+    "has studied"
+   ],
+   "answer": 2,
+   "explain": "Mốc tương lai + “for five years” nhấn mạnh quá trình → tương lai hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "fp",
+  "data": {
+   "q": "By this time next year, I ___ my first novel.",
+   "options": [
+    "will write",
+    "will have written",
+    "write",
+    "am writing"
+   ],
+   "answer": 1,
+   "explain": "Hoàn thành trước một mốc tương lai → tương lai hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "papc",
+  "data": {
+   "q": "The ground was wet because it ___ all night.",
+   "options": [
+    "rained",
+    "had been raining",
+    "has been raining",
+    "was rained"
+   ],
+   "answer": 1,
+   "explain": "Nguyên nhân kéo dài dẫn đến tình trạng trong quá khứ (was wet) → quá khứ hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "pap",
+  "data": {
+   "q": "Scarcely ___ the room when the lights went out.",
+   "options": [
+    "had he entered",
+    "he had entered",
+    "did he enter",
+    "he entered"
+   ],
+   "answer": 0,
+   "explain": "Đảo ngữ Scarcely … when: Scarcely + had + S + V3 … when + quá khứ đơn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "pp",
+  "data": {
+   "q": "Not once ___ me a letter since he moved abroad.",
+   "options": [
+    "he has written",
+    "has he written",
+    "did he write",
+    "he wrote"
+   ],
+   "answer": 1,
+   "explain": "“Since he moved” → hiện tại hoàn thành; “Not once” đứng đầu câu phải đảo trợ động từ: has he written."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "ppc",
+  "data": {
+   "q": "I'm exhausted. I ___ English for six hours.",
+   "options": [
+    "have been studying",
+    "studied",
+    "am studying",
+    "had studied"
+   ],
+   "answer": 0,
+   "explain": "Quá trình kéo dài đến hiện tại, gây mệt → hiện tại hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "pas",
+  "data": {
+   "q": "It's high time we ___ home.",
+   "options": [
+    "go",
+    "went",
+    "have gone",
+    "will go"
+   ],
+   "answer": 1,
+   "explain": "It's (high) time + S + quá khứ đơn: đã đến lúc phải làm gì."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "pap",
+  "data": {
+   "q": "I wish I ___ harder for the exam last week.",
+   "options": [
+    "studied",
+    "had studied",
+    "have studied",
+    "would study"
+   ],
+   "answer": 1,
+   "explain": "Ước trái với quá khứ (last week) → wish + quá khứ hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "fp",
+  "data": {
+   "q": "Don't worry. The plumber ___ the pipe by the time you get home.",
+   "options": [
+    "will fix",
+    "will have fixed",
+    "fixes",
+    "has fixed"
+   ],
+   "answer": 1,
+   "explain": "“By the time + hiện tại đơn” → mệnh đề chính dùng tương lai hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "pc",
+  "data": {
+   "q": "I ___ the doctor at 3 p.m. tomorrow — it's all arranged.",
+   "options": [
+    "see",
+    "am seeing",
+    "will have seen",
+    "saw"
+   ],
+   "answer": 1,
+   "explain": "Kế hoạch đã sắp xếp chắc chắn → hiện tại tiếp diễn mang nghĩa tương lai."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "pp",
+  "data": {
+   "q": "She's the most talented student I ___ in 20 years of teaching.",
+   "options": [
+    "have ever taught",
+    "ever taught",
+    "had ever taught",
+    "teach"
+   ],
+   "answer": 0,
+   "explain": "So sánh nhất + ever, tính đến hiện tại → hiện tại hoàn thành."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "papc",
+  "data": {
+   "q": "By the time the firefighters arrived, the fire ___ for an hour.",
+   "options": [
+    "burned",
+    "had been burning",
+    "has been burning",
+    "was burned"
+   ],
+   "answer": 1,
+   "explain": "Quá trình kéo dài (for an hour) trước một hành động quá khứ → quá khứ hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "pas",
+  "data": {
+   "q": "I'd rather you ___ smoke in here.",
+   "options": [
+    "don't",
+    "didn't",
+    "won't",
+    "haven't"
+   ],
+   "answer": 1,
+   "explain": "Would rather + S + quá khứ đơn: muốn người khác (không) làm gì ở hiện tại."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "fc",
+  "data": {
+   "q": "___ the car this evening? If not, I'd like to borrow it.",
+   "options": [
+    "Will you be using",
+    "Are you use",
+    "Will you have used",
+    "Have you used"
+   ],
+   "answer": 0,
+   "explain": "Hỏi lịch sự về kế hoạch của người khác → tương lai tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "ps",
+  "data": {
+   "q": "Which sentence is correct?",
+   "options": [
+    "She is owning two cars.",
+    "She owns two cars.",
+    "She has been owning two cars.",
+    "She was owning two cars."
+   ],
+   "answer": 1,
+   "explain": "Own là động từ trạng thái (sở hữu), không dùng tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "pap",
+  "data": {
+   "q": "Which sentence is correct?",
+   "options": [
+    "When I got there, the meeting has finished.",
+    "When I got there, the meeting had finished.",
+    "When I had got there, the meeting finished.",
+    "When I get there, the meeting had finished."
+   ],
+   "answer": 1,
+   "explain": "Cuộc họp kết thúc trước khi tôi đến → quá khứ hoàn thành cho việc xảy ra trước, quá khứ đơn cho việc sau."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "pp",
+  "data": {
+   "q": "Which sentence is correct?",
+   "options": [
+    "I have known him since five years.",
+    "I know him for five years.",
+    "I have known him for five years.",
+    "I am knowing him for five years."
+   ],
+   "answer": 2,
+   "explain": "Khoảng thời gian kéo dài đến nay → have known + for; know không dùng tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "fp",
+  "data": {
+   "q": "Next month, my parents ___ married for 25 years.",
+   "options": [
+    "will be",
+    "will have been",
+    "are",
+    "have been"
+   ],
+   "answer": 1,
+   "explain": "Mốc tương lai + for 25 years; be là động từ trạng thái nên dùng tương lai hoàn thành (will have been), không dùng tiếp diễn."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "pas",
+  "data": {
+   "q": "Which sentence is correct?",
+   "options": [
+    "I was having a car when I was a student.",
+    "I had a car when I was a student.",
+    "I have had a car when I was a student.",
+    "I was had a car when I was a student."
+   ],
+   "answer": 1,
+   "explain": "Have mang nghĩa sở hữu là động từ trạng thái → quá khứ đơn had."
+  }
+ },
+ {
+  "kind": "mcq",
+  "level": 3,
+  "tense": "ppc",
+  "data": {
+   "q": "“You look exhausted!” – “Yes, I ___ the garden since 7 a.m.”",
+   "options": [
+    "dig",
+    "have been digging",
+    "dug",
+    "had dug"
+   ],
+   "answer": 1,
+   "explain": "Quá trình kéo dài từ 7 giờ đến giờ, để lại hậu quả → hiện tại hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "ps",
+  "data": {
+   "k": "v",
+   "q": "My mother (cook) ___ dinner every evening.",
+   "a": [
+    [
+     "cooks"
+    ]
+   ],
+   "explain": "“Every evening” → thói quen → hiện tại đơn; chủ ngữ số ít thêm -s."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "pc",
+  "data": {
+   "k": "v",
+   "q": "Be quiet! The children (sleep) ___.",
+   "a": [
+    [
+     "are sleeping"
+    ]
+   ],
+   "explain": "“Be quiet!” → đang diễn ra → hiện tại tiếp diễn; the children số nhiều → are."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "pas",
+  "data": {
+   "k": "v",
+   "q": "We (go) ___ to the zoo last Sunday.",
+   "a": [
+    [
+     "went"
+    ]
+   ],
+   "explain": "“Last Sunday” → quá khứ đơn; go là động từ bất quy tắc → went."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "pac",
+  "data": {
+   "k": "v",
+   "q": "At 8 p.m. yesterday, I (read) ___ a book.",
+   "a": [
+    [
+     "was reading"
+    ]
+   ],
+   "explain": "Thời điểm cụ thể trong quá khứ → quá khứ tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "fs",
+  "data": {
+   "k": "v",
+   "q": "I promise I (help) ___ you tomorrow.",
+   "a": [
+    [
+     "will help"
+    ]
+   ],
+   "explain": "Lời hứa → tương lai đơn will + V."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "ps",
+  "data": {
+   "k": "v",
+   "q": "He (not like) ___ fish.",
+   "a": [
+    [
+     "does not like"
+    ]
+   ],
+   "explain": "Phủ định hiện tại đơn với he: does not (doesn’t) + V nguyên mẫu."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "ps",
+  "data": {
+   "k": "v",
+   "q": "(you / live) ___ near here?",
+   "a": [
+    [
+     "do you live"
+    ]
+   ],
+   "explain": "Câu hỏi hiện tại đơn: Do + you + V?"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "pp",
+  "data": {
+   "k": "v",
+   "q": "I (never / see) ___ snow before.",
+   "a": [
+    [
+     "have never seen"
+    ]
+   ],
+   "explain": "Trải nghiệm tính đến nay với never → hiện tại hoàn thành: have never seen."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "pas",
+  "data": {
+   "k": "v",
+   "q": "She (buy) ___ a new bike two days ago.",
+   "a": [
+    [
+     "bought"
+    ]
+   ],
+   "explain": "“Two days ago” → quá khứ đơn; buy → bought."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "fs",
+  "data": {
+   "k": "v",
+   "q": "Look at the sky! It (rain) ___. (dùng be going to)",
+   "a": [
+    [
+     "is going to rain"
+    ]
+   ],
+   "explain": "Dự đoán có căn cứ → be going to + V."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "ps",
+  "data": {
+   "k": "f",
+   "q": "He go to school by bus every day.",
+   "a": [
+    "goes",
+    "he goes",
+    "he goes to school by bus every day"
+   ],
+   "explain": "Chủ ngữ he + hiện tại đơn → goes."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "pc",
+  "data": {
+   "k": "f",
+   "q": "Look! The dog is run after the cat.",
+   "a": [
+    "running",
+    "is running",
+    "the dog is running after the cat",
+    "look the dog is running after the cat"
+   ],
+   "explain": "Hiện tại tiếp diễn: is + V-ing → is running (gấp đôi n)."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "pas",
+  "data": {
+   "k": "f",
+   "q": "I didn't went to the party last night.",
+   "a": [
+    "go",
+    "didn't go",
+    "i didn't go to the party last night"
+   ],
+   "explain": "Sau did not dùng động từ nguyên mẫu → didn’t go."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "pc",
+  "data": {
+   "k": "r",
+   "q": "They are playing chess. (Viết câu phủ định)",
+   "a": [
+    "they are not playing chess"
+   ],
+   "explain": "Phủ định hiện tại tiếp diễn: are + not + V-ing.",
+   "p": "They"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "pas",
+  "data": {
+   "k": "r",
+   "q": "She visited Hue last year. (Viết câu hỏi)",
+   "a": [
+    "did she visit hue last year"
+   ],
+   "explain": "Câu hỏi quá khứ đơn: Did + S + V nguyên mẫu?",
+   "p": "Did"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "k": "v",
+   "q": "She (live) ___ here since 2018.",
+   "a": [
+    [
+     "has lived",
+     "has been living"
+    ]
+   ],
+   "explain": "“Since 2018” → hiện tại hoàn thành (hoặc hoàn thành tiếp diễn)."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pap",
+  "data": {
+   "k": "v",
+   "q": "When we arrived, the bus (already / leave) ___.",
+   "a": [
+    [
+     "had already left"
+    ]
+   ],
+   "explain": "Xe buýt rời đi trước khi chúng tôi đến → quá khứ hoàn thành."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "k": "v",
+   "q": "I (not finish) ___ my homework yet.",
+   "a": [
+    [
+     "have not finished"
+    ]
+   ],
+   "explain": "“Yet” trong câu phủ định → hiện tại hoàn thành."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "ppc",
+  "data": {
+   "k": "v",
+   "q": "You look tired. (you / work) ___ all day?",
+   "a": [
+    [
+     "have you been working"
+    ]
+   ],
+   "explain": "Quá trình kéo dài, để lại hậu quả (mệt) → hiện tại hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pac",
+  "data": {
+   "k": "v",
+   "q": "While I (walk) ___ home, I (see) ___ an accident.",
+   "a": [
+    [
+     "was walking"
+    ],
+    [
+     "saw"
+    ]
+   ],
+   "explain": "Hành động dài đang diễn ra → quá khứ tiếp diễn; hành động ngắn xen vào → quá khứ đơn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pap",
+  "data": {
+   "k": "v",
+   "q": "After they (finish) ___ the test, they went out.",
+   "a": [
+    [
+     "had finished",
+     "finished"
+    ]
+   ],
+   "explain": "Hành động xảy ra trước → quá khứ hoàn thành (sau after có thể dùng quá khứ đơn vì thứ tự đã rõ)."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "fc",
+  "data": {
+   "k": "v",
+   "q": "At 9 a.m. tomorrow, I (take) ___ an exam.",
+   "a": [
+    [
+     "will be taking"
+    ]
+   ],
+   "explain": "Thời điểm cụ thể trong tương lai → tương lai tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "ps",
+  "data": {
+   "k": "v",
+   "q": "I'll phone you when I (get) ___ home.",
+   "a": [
+    [
+     "get"
+    ]
+   ],
+   "explain": "Mệnh đề thời gian when nói về tương lai → hiện tại đơn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "ppc",
+  "data": {
+   "k": "v",
+   "q": "It (rain) ___ since early morning.",
+   "a": [
+    [
+     "has been raining"
+    ]
+   ],
+   "explain": "Hành động kéo dài liên tục từ sáng đến giờ → hiện tại hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "k": "r",
+   "q": "I started working here three years ago.",
+   "a": [
+    "i have worked here for three years",
+    "i have been working here for three years"
+   ],
+   "explain": "Bắt đầu … ago → have + V3 + for + khoảng thời gian.",
+   "p": "I have"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "k": "r",
+   "q": "This is the first time I have eaten durian.",
+   "a": [
+    "i have never eaten durian before",
+    "i have never eaten durian"
+   ],
+   "explain": "It’s the first time + HTHT ⇔ S + have never + V3 + before.",
+   "p": "I have never"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pap",
+  "data": {
+   "k": "r",
+   "q": "She went out. Then I arrived.",
+   "a": [
+    "when i arrived she had gone out",
+    "when i arrived she had already gone out",
+    "when i arrived she had left"
+   ],
+   "explain": "Hành động xảy ra trước (đi ra ngoài) → quá khứ hoàn thành.",
+   "p": "When I arrived, she"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "k": "r",
+   "q": "The last time I saw him was in 2020.",
+   "a": [
+    "i have not seen him since 2020"
+   ],
+   "explain": "The last time + quá khứ đơn ⇔ S + haven’t + V3 + since + mốc.",
+   "p": "I haven't"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pas",
+  "data": {
+   "k": "f",
+   "q": "I have seen that film last week.",
+   "a": [
+    "saw",
+    "i saw that film last week"
+   ],
+   "explain": "“Last week” là mốc quá khứ xác định → quá khứ đơn saw."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "k": "f",
+   "q": "She has lived here for 2015.",
+   "a": [
+    "since",
+    "since 2015",
+    "she has lived here since 2015"
+   ],
+   "explain": "2015 là một mốc thời gian → dùng since; for đi với khoảng thời gian."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "fp",
+  "data": {
+   "k": "v",
+   "q": "By the end of next month, they (build) ___ the bridge.",
+   "a": [
+    [
+     "will have built"
+    ]
+   ],
+   "explain": "“By the end of next month” → tương lai hoàn thành."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "fpc",
+  "data": {
+   "k": "v",
+   "q": "By June, I (study) ___ here for three years.",
+   "a": [
+    [
+     "will have been studying"
+    ]
+   ],
+   "explain": "Mốc tương lai + for + khoảng → tương lai hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "papc",
+  "data": {
+   "k": "v",
+   "q": "She was out of breath because she (run) ___.",
+   "a": [
+    [
+     "had been running"
+    ]
+   ],
+   "explain": "Nguyên nhân của tình trạng trong quá khứ → quá khứ hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "pap",
+  "data": {
+   "k": "v",
+   "q": "By the time the police (arrive) ___, the thief (escape) ___.",
+   "a": [
+    [
+     "arrived"
+    ],
+    [
+     "had escaped"
+    ]
+   ],
+   "explain": "By the time + quá khứ đơn; hành động xảy ra trước → quá khứ hoàn thành."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "fc",
+  "data": {
+   "k": "v",
+   "q": "This time tomorrow, we (fly) ___ to Singapore.",
+   "a": [
+    [
+     "will be flying"
+    ]
+   ],
+   "explain": "“This time tomorrow” → tương lai tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "pp",
+  "data": {
+   "k": "v",
+   "q": "I (read) ___ five books this month, and now I (read) ___ the sixth one.",
+   "a": [
+    [
+     "have read"
+    ],
+    [
+     "am reading"
+    ]
+   ],
+   "explain": "Số lượng đã xong trong khoảng chưa kết thúc → hiện tại hoàn thành; việc đang làm → hiện tại tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "papc",
+  "data": {
+   "k": "v",
+   "q": "How long (you / wait) ___ before the bus came?",
+   "a": [
+    [
+     "had you been waiting"
+    ]
+   ],
+   "explain": "Quá trình kéo dài trước một hành động quá khứ → quá khứ hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "ps",
+  "data": {
+   "k": "v",
+   "q": "We won't leave until it (stop) ___ raining.",
+   "a": [
+    [
+     "stops"
+    ]
+   ],
+   "explain": "Mệnh đề until nói về tương lai → hiện tại đơn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "pap",
+  "data": {
+   "k": "r",
+   "q": "As soon as I got home, it started to rain.",
+   "a": [
+    "no sooner had i got home than it started to rain",
+    "no sooner had i gotten home than it started to rain",
+    "no sooner had i arrived home than it started to rain"
+   ],
+   "explain": "No sooner + had + S + V3 + than + quá khứ đơn.",
+   "p": "No sooner"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "pp",
+  "data": {
+   "k": "r",
+   "q": "It's two years since I last visited my hometown.",
+   "a": [
+    "i have not visited my hometown for two years",
+    "i have not visited my hometown in two years"
+   ],
+   "explain": "It’s + khoảng + since + S + last + V2 ⇔ S + haven’t + V3 + for + khoảng.",
+   "p": "I haven't"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "pas",
+  "data": {
+   "k": "r",
+   "q": "I haven't seen her for a month.",
+   "a": [
+    "the last time i saw her was a month ago",
+    "the last time i saw her was one month ago"
+   ],
+   "explain": "S + haven’t + V3 + for … ⇔ The last time + S + V2 + was + … ago.",
+   "p": "The last time"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "pp",
+  "data": {
+   "k": "r",
+   "q": "He has never been to Japan before.",
+   "a": [
+    "this is the first time he has been to japan",
+    "this is the first time he has ever been to japan",
+    "this is the first time that he has been to japan"
+   ],
+   "explain": "S + have never + V3 + before ⇔ This is the first time + S + have/has + V3.",
+   "p": "This is the first time"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "fp",
+  "data": {
+   "k": "r",
+   "q": "We will finish the project before Friday.",
+   "a": [
+    "by friday we will have finished the project"
+   ],
+   "explain": "By + mốc tương lai → will have + V3.",
+   "p": "By Friday, we"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "pp",
+  "data": {
+   "k": "f",
+   "q": "I have been knowing her since we were children.",
+   "a": [
+    "known",
+    "have known",
+    "i have known her since we were children"
+   ],
+   "explain": "Know là động từ trạng thái → không dùng tiếp diễn: have known."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "fp",
+  "data": {
+   "k": "f",
+   "q": "By next year, she will finish her degree.",
+   "a": [
+    "will have finished",
+    "by next year she will have finished her degree"
+   ],
+   "explain": "“By next year” → tương lai hoàn thành: will have finished."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "ps",
+  "data": {
+   "k": "v",
+   "q": "Water (freeze) ___ at 0°C.",
+   "a": [
+    [
+     "freezes"
+    ]
+   ],
+   "explain": "Sự thật hiển nhiên → hiện tại đơn; chủ ngữ số ít thêm -s."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "pc",
+  "data": {
+   "k": "v",
+   "q": "Listen! Somebody (knock) ___ at the door.",
+   "a": [
+    [
+     "is knocking"
+    ]
+   ],
+   "explain": "“Listen!” → đang diễn ra → hiện tại tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "pas",
+  "data": {
+   "k": "v",
+   "q": "Columbus (discover) ___ America in 1492.",
+   "a": [
+    [
+     "discovered"
+    ]
+   ],
+   "explain": "Mốc quá khứ (in 1492) → quá khứ đơn, động từ có quy tắc thêm -ed."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "pac",
+  "data": {
+   "k": "v",
+   "q": "What (you / do) ___ at 7 p.m. yesterday?",
+   "a": [
+    [
+     "were you doing"
+    ]
+   ],
+   "explain": "Thời điểm cụ thể trong quá khứ → quá khứ tiếp diễn; câu hỏi: Were + you + V-ing?"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "fs",
+  "data": {
+   "k": "v",
+   "q": "Don't worry, I (not tell) ___ anyone your secret.",
+   "a": [
+    [
+     "will not tell"
+    ]
+   ],
+   "explain": "Lời hứa → will not (won't) + V."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "ps",
+  "data": {
+   "k": "v",
+   "q": "She often (watch) ___ cartoons on Sunday mornings.",
+   "a": [
+    [
+     "watches"
+    ]
+   ],
+   "explain": "“Often” → thói quen → hiện tại đơn; watch tận cùng ch nên thêm -es."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "pc",
+  "data": {
+   "k": "v",
+   "q": "Mai (not study) ___ now. She is playing games.",
+   "a": [
+    [
+     "is not studying"
+    ]
+   ],
+   "explain": "“Now” → hiện tại tiếp diễn; phủ định is + not + V-ing."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "pas",
+  "data": {
+   "k": "v",
+   "q": "My family (have) ___ a big party last weekend.",
+   "a": [
+    [
+     "had"
+    ]
+   ],
+   "explain": "“Last weekend” → quá khứ đơn; have → had."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "ps",
+  "data": {
+   "k": "v",
+   "q": "(your brother / play) ___ football every weekend?",
+   "a": [
+    [
+     "does your brother play"
+    ]
+   ],
+   "explain": "Câu hỏi hiện tại đơn với chủ ngữ số ít: Does + S + V nguyên mẫu?"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "pac",
+  "data": {
+   "k": "v",
+   "q": "When I came home, my parents (cook) ___ dinner.",
+   "a": [
+    [
+     "were cooking"
+    ]
+   ],
+   "explain": "Đang diễn ra lúc hành động khác xảy ra → quá khứ tiếp diễn; my parents số nhiều → were."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "pac",
+  "data": {
+   "k": "v",
+   "q": "I (watch) ___ TV when the power (go) ___ out.",
+   "a": [
+    [
+     "was watching"
+    ],
+    [
+     "went"
+    ]
+   ],
+   "explain": "Hành động dài → quá khứ tiếp diễn; hành động ngắn xen vào → quá khứ đơn (go → went)."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "fs",
+  "data": {
+   "k": "v",
+   "q": "Wait! I (carry) ___ that bag for you.",
+   "a": [
+    [
+     "will carry"
+    ]
+   ],
+   "explain": "Lời đề nghị giúp đỡ, quyết định ngay lúc nói → will + V."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "pp",
+  "data": {
+   "k": "v",
+   "q": "We (just / finish) ___ our lunch.",
+   "a": [
+    [
+     "have just finished"
+    ]
+   ],
+   "explain": "“Just” → hiện tại hoàn thành: have just + V3."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "ps",
+  "data": {
+   "k": "f",
+   "q": "My sister don't like vegetables.",
+   "a": [
+    "doesn't",
+    "doesn't like",
+    "my sister doesn't like vegetables"
+   ],
+   "explain": "Chủ ngữ số ít (my sister) → doesn't + V."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "pas",
+  "data": {
+   "k": "f",
+   "q": "We goed to the beach last summer.",
+   "a": [
+    "went",
+    "we went to the beach last summer"
+   ],
+   "explain": "Go là động từ bất quy tắc: go → went."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "pac",
+  "data": {
+   "k": "f",
+   "q": "They was playing football at 4 p.m. yesterday.",
+   "a": [
+    "were",
+    "were playing",
+    "they were playing football at 4 p.m. yesterday"
+   ],
+   "explain": "They đi với were trong quá khứ tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "fs",
+  "data": {
+   "k": "f",
+   "q": "I will to call you tonight.",
+   "a": [
+    "will call",
+    "call",
+    "i will call you tonight"
+   ],
+   "explain": "Sau will là động từ nguyên mẫu không to."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "ps",
+  "data": {
+   "k": "r",
+   "q": "He likes chocolate. (Viết câu phủ định)",
+   "a": [
+    "he does not like chocolate"
+   ],
+   "explain": "Phủ định hiện tại đơn: does not + V nguyên mẫu (likes → like).",
+   "p": "He"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "pc",
+  "data": {
+   "k": "r",
+   "q": "The children are swimming in the pool. (Viết câu hỏi)",
+   "a": [
+    "are the children swimming in the pool"
+   ],
+   "explain": "Câu hỏi hiện tại tiếp diễn: đưa are lên đầu câu.",
+   "p": "Are"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 1,
+  "tense": "fs",
+  "data": {
+   "k": "r",
+   "q": "I will visit my aunt tomorrow. (Viết câu phủ định)",
+   "a": [
+    "i will not visit my aunt tomorrow"
+   ],
+   "explain": "Phủ định tương lai đơn: will not (won't) + V.",
+   "p": "I"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "k": "v",
+   "q": "They (be) ___ married for 20 years.",
+   "a": [
+    [
+     "have been"
+    ]
+   ],
+   "explain": "“For 20 years” đến nay → hiện tại hoàn thành; be là động từ trạng thái nên không dùng tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pap",
+  "data": {
+   "k": "v",
+   "q": "Before she went to bed, she (lock) ___ all the doors.",
+   "a": [
+    [
+     "had locked",
+     "locked"
+    ]
+   ],
+   "explain": "Việc khóa cửa xảy ra trước việc đi ngủ → quá khứ hoàn thành (sau before có thể dùng quá khứ đơn vì thứ tự đã rõ)."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "ppc",
+  "data": {
+   "k": "v",
+   "q": "Why are you so wet? (you / walk) ___ in the rain?",
+   "a": [
+    [
+     "have you been walking"
+    ]
+   ],
+   "explain": "Hành động vừa diễn ra để lại dấu vết (ướt) → hiện tại hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "k": "v",
+   "q": "(you / ever / eat) ___ snails?",
+   "a": [
+    [
+     "have you ever eaten"
+    ]
+   ],
+   "explain": "Hỏi trải nghiệm với ever → Have you ever + V3?"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "k": "v",
+   "q": "I (meet) ___ her in 2019 and we (be) ___ friends since then.",
+   "a": [
+    [
+     "met"
+    ],
+    [
+     "have been"
+    ]
+   ],
+   "explain": "In 2019 → quá khứ đơn; since then (từ đó đến nay) → hiện tại hoàn thành."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "fc",
+  "data": {
+   "k": "v",
+   "q": "Don't phone me between 7 and 8. We (have) ___ dinner then.",
+   "a": [
+    [
+     "will be having"
+    ]
+   ],
+   "explain": "Đang diễn ra trong một khoảng thời gian cụ thể ở tương lai → tương lai tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pap",
+  "data": {
+   "k": "v",
+   "q": "The film (start) ___ before we got to the cinema.",
+   "a": [
+    [
+     "had started",
+     "had already started"
+    ]
+   ],
+   "explain": "Phim bắt đầu trước khi chúng tôi đến → quá khứ hoàn thành."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "fs",
+  "data": {
+   "k": "v",
+   "q": "If you don't hurry, you (miss) ___ the bus.",
+   "a": [
+    [
+     "will miss"
+    ]
+   ],
+   "explain": "Câu điều kiện loại 1 → mệnh đề chính will + V."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pac",
+  "data": {
+   "k": "v",
+   "q": "While we (have) ___ dinner, the phone (ring) ___.",
+   "a": [
+    [
+     "were having"
+    ],
+    [
+     "rang"
+    ]
+   ],
+   "explain": "While + hành động đang diễn ra → quá khứ tiếp diễn; hành động xen vào → quá khứ đơn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "ppc",
+  "data": {
+   "k": "v",
+   "q": "She (learn) ___ to drive for three months, but she still can't park.",
+   "a": [
+    [
+     "has been learning"
+    ]
+   ],
+   "explain": "Quá trình kéo dài đến nay và vẫn tiếp tục → hiện tại hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "ps",
+  "data": {
+   "k": "v",
+   "q": "According to the schedule, the meeting (begin) ___ at 2 p.m. tomorrow.",
+   "a": [
+    [
+     "begins"
+    ]
+   ],
+   "explain": "Lịch trình cố định → hiện tại đơn dù nói về tương lai."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "k": "v",
+   "q": "This is the third time he (lose) ___ his phone.",
+   "a": [
+    [
+     "has lost"
+    ]
+   ],
+   "explain": "“This is the third time…” → hiện tại hoàn thành."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "k": "r",
+   "q": "I began to learn the piano when I was eight.",
+   "a": [
+    "i have learned the piano since i was eight",
+    "i have learnt the piano since i was eight",
+    "i have been learning the piano since i was eight",
+    "i have played the piano since i was eight"
+   ],
+   "explain": "Bắt đầu từ một mốc quá khứ đến nay → have + V3 + since + mốc.",
+   "p": "I have"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "k": "r",
+   "q": "When did you start working here?",
+   "a": [
+    "how long have you worked here",
+    "how long have you been working here"
+   ],
+   "explain": "When did you start…? ⇔ How long have you + V3 / been V-ing…?",
+   "p": "How long"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pas",
+  "data": {
+   "k": "r",
+   "q": "We haven't met for ages.",
+   "a": [
+    "it is ages since we last met",
+    "it is ages since we met",
+    "it has been ages since we last met"
+   ],
+   "explain": "S + haven't + V3 + for … ⇔ It's + khoảng thời gian + since + S + (last) + V2.",
+   "p": "It's ages since"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pap",
+  "data": {
+   "k": "r",
+   "q": "First he finished his homework, then he watched TV.",
+   "a": [
+    "after he had finished his homework he watched tv"
+   ],
+   "explain": "After + quá khứ hoàn thành (việc trước), quá khứ đơn (việc sau).",
+   "p": "After he had"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pas",
+  "data": {
+   "k": "f",
+   "q": "I have finished my homework two hours ago.",
+   "a": [
+    "finished",
+    "i finished my homework two hours ago"
+   ],
+   "explain": "“… ago” → quá khứ đơn, không dùng hiện tại hoàn thành."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pp",
+  "data": {
+   "k": "f",
+   "q": "Have you ever went to Sa Pa?",
+   "a": [
+    "been",
+    "been to",
+    "have you ever been to sa pa"
+   ],
+   "explain": "Hiện tại hoàn thành dùng V3; nói về trải nghiệm đã đến → been to."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "ppc",
+  "data": {
+   "k": "f",
+   "q": "She has been waited for you for an hour.",
+   "a": [
+    "waiting",
+    "has been waiting",
+    "she has been waiting for you for an hour"
+   ],
+   "explain": "Hiện tại hoàn thành tiếp diễn: has been + V-ing."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 2,
+  "tense": "pap",
+  "data": {
+   "k": "f",
+   "q": "When we arrived, the train has left.",
+   "a": [
+    "had left",
+    "had already left",
+    "when we arrived the train had left"
+   ],
+   "explain": "Tàu chạy trước khi chúng tôi đến (quá khứ) → had left."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "fp",
+  "data": {
+   "k": "v",
+   "q": "By the time you read this letter, I (leave) ___ the country.",
+   "a": [
+    [
+     "will have left"
+    ]
+   ],
+   "explain": "By the time + hiện tại đơn → tương lai hoàn thành."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "fpc",
+  "data": {
+   "k": "v",
+   "q": "In June, she (work) ___ for this company for exactly ten years.",
+   "a": [
+    [
+     "will have been working"
+    ]
+   ],
+   "explain": "Mốc tương lai + for + khoảng thời gian → tương lai hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "papc",
+  "data": {
+   "k": "v",
+   "q": "His hands were dirty because he (repair) ___ his motorbike.",
+   "a": [
+    [
+     "had been repairing"
+    ]
+   ],
+   "explain": "Quá trình gây ra dấu vết trong quá khứ (tay bẩn) → quá khứ hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "pap",
+  "data": {
+   "k": "v",
+   "q": "Hardly (I / close) ___ my eyes when the alarm went off.",
+   "a": [
+    [
+     "had i closed"
+    ]
+   ],
+   "explain": "Đảo ngữ Hardly … when: Hardly + had + S + V3."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "pas",
+  "data": {
+   "k": "v",
+   "q": "It's high time you (start) ___ revising for the exam.",
+   "a": [
+    [
+     "started"
+    ]
+   ],
+   "explain": "It's high time + S + quá khứ đơn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "pap",
+  "data": {
+   "k": "v",
+   "q": "I wish I (not say) ___ those words to her yesterday.",
+   "a": [
+    [
+     "had not said"
+    ]
+   ],
+   "explain": "Ước trái với quá khứ → wish + quá khứ hoàn thành."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "fc",
+  "data": {
+   "k": "v",
+   "q": "Don't call at 10 a.m. tomorrow — I (have) ___ a job interview then.",
+   "a": [
+    [
+     "will be having"
+    ]
+   ],
+   "explain": "Đang diễn ra tại thời điểm cụ thể trong tương lai → tương lai tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "pap",
+  "data": {
+   "k": "v",
+   "q": "When I (arrive) ___ at the station, the train (leave) ___ already.",
+   "a": [
+    [
+     "arrived"
+    ],
+    [
+     "had left"
+    ]
+   ],
+   "explain": "Việc đến ga → quá khứ đơn; tàu chạy trước đó → quá khứ hoàn thành."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "ppc",
+  "data": {
+   "k": "v",
+   "q": "I (try) ___ to call her all morning, but she (not answer) ___ yet.",
+   "a": [
+    [
+     "have been trying"
+    ],
+    [
+     "has not answered"
+    ]
+   ],
+   "explain": "Quá trình kéo dài cả sáng → hiện tại hoàn thành tiếp diễn; “yet” → hiện tại hoàn thành."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "fp",
+  "data": {
+   "k": "v",
+   "q": "By 2035, the city (build) ___ three new metro lines.",
+   "a": [
+    [
+     "will have built"
+    ]
+   ],
+   "explain": "By + mốc tương lai → tương lai hoàn thành."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "papc",
+  "data": {
+   "k": "v",
+   "q": "She (wait) ___ for over an hour when the doctor finally called her name.",
+   "a": [
+    [
+     "had been waiting"
+    ]
+   ],
+   "explain": "Quá trình kéo dài trước một hành động quá khứ → quá khứ hoàn thành tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "ps",
+  "data": {
+   "k": "v",
+   "q": "As soon as the teacher (arrive) ___, we will start the test.",
+   "a": [
+    [
+     "arrives"
+    ]
+   ],
+   "explain": "Mệnh đề as soon as nói về tương lai → hiện tại đơn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "pap",
+  "data": {
+   "k": "r",
+   "q": "He had hardly sat down when the phone rang.",
+   "a": [
+    "hardly had he sat down when the phone rang"
+   ],
+   "explain": "Đảo ngữ: Hardly + had + S + V3 + when + quá khứ đơn.",
+   "p": "Hardly"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "pap",
+  "data": {
+   "k": "r",
+   "q": "I didn't study, so I failed the test. (Viết câu với If)",
+   "a": [
+    "if i had studied i would not have failed the test",
+    "if i had studied i would have passed the test"
+   ],
+   "explain": "Câu điều kiện loại 3: If + quá khứ hoàn thành, S + would (not) have + V3.",
+   "p": "If I had"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "ppc",
+  "data": {
+   "k": "r",
+   "q": "She started playing tennis ten years ago.",
+   "a": [
+    "she has been playing tennis for ten years"
+   ],
+   "explain": "Bắt đầu … ago và vẫn tiếp tục → has been + V-ing + for + khoảng thời gian.",
+   "p": "She has been"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "pas",
+  "data": {
+   "k": "r",
+   "q": "It's ten years since they got married.",
+   "a": [
+    "they got married ten years ago"
+   ],
+   "explain": "It's + khoảng + since + V2 ⇔ S + V2 + khoảng + ago.",
+   "p": "They got married"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "fp",
+  "data": {
+   "k": "r",
+   "q": "I will complete the course in May.",
+   "a": [
+    "by the end of may i will have completed the course"
+   ],
+   "explain": "By the end of + mốc tương lai → will have + V3.",
+   "p": "By the end of May, I"
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "pap",
+  "data": {
+   "k": "f",
+   "q": "No sooner I had arrived than it began to snow.",
+   "a": [
+    "had i arrived",
+    "no sooner had i arrived than it began to snow"
+   ],
+   "explain": "Sau No sooner phải đảo ngữ: No sooner had I arrived."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "pp",
+  "data": {
+   "k": "f",
+   "q": "I have been reading three books this week.",
+   "a": [
+    "have read",
+    "i have read three books this week"
+   ],
+   "explain": "Nêu số lượng đã hoàn thành → hiện tại hoàn thành, không dùng tiếp diễn."
+  }
+ },
+ {
+  "kind": "essay",
+  "level": 3,
+  "tense": "fp",
+  "data": {
+   "k": "f",
+   "q": "By the time you will arrive, we will have eaten.",
+   "a": [
+    "arrive",
+    "by the time you arrive we will have eaten",
+    "you arrive"
+   ],
+   "explain": "Mệnh đề by the time nói về tương lai dùng hiện tại đơn, không dùng will."
+  }
+ }
+]
