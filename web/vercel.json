@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://THAY-BANG-DOMAIN-RAILWAY.up.railway.app/api/:path*" }
+    { "source": "/api/:path*", "destination": "https://bunnhimlearn-production.up.railway.app/api/:path*" }
   ],
   "headers": [
     { "source": "/(.*)", "headers": [{ "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" }] }
