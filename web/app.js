@@ -44,7 +44,7 @@ function renderMe() {
   const inn = !!me;
   $('#meIn').hidden = !inn; $('#meBtns').hidden = !inn; $('#meOut').hidden = inn;
   if (inn) { $('#meName').textContent = me.name || 'Chưa đặt tên'; $('#meMail').textContent = me.email; }
-  else $('#sync').textContent = !online ? 'Không kết nối được máy chủ — vẫn học flashcard được' : cfg.googleClientId ? 'Đăng nhập Gmail để lưu điểm và lên bảng xếp hạng' : (cfg.devLogin ? 'Chế độ chạy thử: đăng nhập bằng email' : 'Máy chủ chưa cấu hình đăng nhập Google');
+  else $('#sync').textContent = !online ? 'Không kết nối được máy chủ — vẫn học flashcard được' : cfg.googleClientId ? 'Đăng nhập Gmail để lưu điểm và lên bảng xếp hạng' : (cfg.devLogin ? 'Chế độ chạy thử: đăng nhập bằng email' : 'Chưa đăng nhập được: ' + (cfg.loginProblem || 'máy chủ chưa cấu hình đăng nhập Google'));
   $('#devForm').hidden = inn || !cfg.devLogin;
   $('#adminTab').hidden = !(me && me.isAdmin);
 }

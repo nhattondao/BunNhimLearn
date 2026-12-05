@@ -10,13 +10,22 @@ const { pool, migrate } = require('./db');
 const { cleanName, validateReport } = require('./validate');
 
 const PORT = process.env.PORT || 3000;
-const RAW_CLIENT_ID = (process.env.GOOGLE_CLIENT_ID || '').trim();
-// Client ID hợp lệ có dạng ….apps.googleusercontent.com. Giá trị khác (ví dụ Client secret "GOCSPX-…")
-// thì coi như chưa cấu hình và KHÔNG gửi ra trình duyệt qua /api/config.
-const GOOGLE_CLIENT_ID = /\.apps\.googleusercontent\.com$/.test(RAW_CLIENT_ID) ? RAW_CLIENT_ID : '';
-if (RAW_CLIENT_ID && !GOOGLE_CLIENT_ID) {
-  console.error('GOOGLE_CLIENT_ID sai dạng (phải kết thúc bằng .apps.googleusercontent.com — có thể đã dán nhầm Client secret). Đăng nhập Google tạm tắt.');
+// Client ID hợp lệ có dạng ….apps.googleusercontent.com. Bỏ qua lỗi dán thường gặp (ngoặc kép, khoảng trắng,
+// dán cả "GOOGLE_CLIENT_ID=…"). Giá trị khác (ví dụ Client secret "GOCSPX-…") thì coi như chưa cấu hình,
+// KHÔNG gửi ra trình duyệt; chỉ báo loại lỗi (không bao giờ in giá trị) ở log và /api/config.
+function parseClientId(v) {
+  const s = String(v || '').replace(/\s+/g, '').replace(/^GOOGLE_CLIENT_ID=/i, '').replace(/^["'`]+|["'`]+$/g, '');
+  if (/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/i.test(s)) return { id: s, problem: '' };
+  const problem = !s ? 'chưa đặt GOOGLE_CLIENT_ID'
+    : /^GOCSPX-/i.test(s) ? 'GOOGLE_CLIENT_ID đang là Client secret (bắt đầu bằng GOCSPX-), cần Client ID'
+    : /\.apps\.googleusercontent\.com./i.test(s) ? 'GOOGLE_CLIENT_ID có ký tự thừa sau ".apps.googleusercontent.com"'
+    : /^[0-9]+-[a-z0-9]+$/i.test(s) ? 'GOOGLE_CLIENT_ID thiếu đuôi ".apps.googleusercontent.com"'
+    : /^https?:/i.test(s) ? 'GOOGLE_CLIENT_ID đang là một đường link, cần Client ID'
+    : `GOOGLE_CLIENT_ID không giống Client ID (dài ${s.length} ký tự, Client ID có dạng 123…-abc….apps.googleusercontent.com)`;
+  return { id: '', problem };
 }
+const { id: GOOGLE_CLIENT_ID, problem: LOGIN_PROBLEM } = parseClientId(process.env.GOOGLE_CLIENT_ID);
+if (LOGIN_PROBLEM) console.error(`Đăng nhập Google tạm tắt: ${LOGIN_PROBLEM}.`);
 const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
 const DEV_LOGIN = process.env.DEV_LOGIN === 'true'; // chỉ để chạy thử trên máy, KHÔNG bật trên Railway
 let SECRET = process.env.SESSION_SECRET;
@@ -81,10 +90,10 @@ async function upsertUser(sub, email) {
 const session = (u) => jwt.sign({ uid: u.id }, SECRET, { expiresIn: '90d' });
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
-app.get('/api/config', (req, res) => res.json({ googleClientId: GOOGLE_CLIENT_ID || null, devLogin: DEV_LOGIN }));
+app.get('/api/config', (req, res) => res.json({ googleClientId: GOOGLE_CLIENT_ID || null, loginProblem: GOOGLE_CLIENT_ID ? null : LOGIN_PROBLEM, devLogin: DEV_LOGIN }));
 
 app.post('/api/auth/google', wrap(async (req, res) => {
-  if (!GOOGLE_CLIENT_ID) return bad(res, 'Server chưa cấu hình GOOGLE_CLIENT_ID.', 500);
+  if (!GOOGLE_CLIENT_ID) return bad(res, `Đăng nhập Google đang tắt: ${LOGIN_PROBLEM}.`, 500);
   const credential = req.body && req.body.credential;
   if (typeof credential !== 'string') return bad(res, 'Thiếu thông tin đăng nhập Google.');
   let p;
