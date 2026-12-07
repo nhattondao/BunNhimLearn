@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ôn 12 thì tiếng Anh</title>
+<title>BunNhimLearn — ôn tập mọi môn</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
@@ -57,8 +57,8 @@ select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);backgro
   <div class="wrap">
     <div class="row">
       <div>
-        <h1>Ôn 12 thì tiếng Anh</h1>
-        <p>Flashcard theo từng trường hợp dùng; trắc nghiệm, tự luận và đề tổng hợp ở 3 mức độ. Đăng nhập Gmail để lưu điểm mỗi lần làm và so tiến bộ với bạn bè trên bảng xếp hạng.</p>
+        <h1>BunNhimLearn</h1>
+        <p>Flashcard, trắc nghiệm và điền chỗ trống cho mọi môn — gửi ảnh hoặc bài cần ôn cho Claude, câu hỏi vào thẳng đây. Đăng nhập Gmail để lưu điểm và theo dõi tiến bộ.</p>
       </div>
       <div class="me" id="meBox">
         <div id="meIn" hidden><div class="small" style="opacity:.8">Xin chào</div><b id="meName"></b><div class="sync" id="meMail"></div></div>
@@ -66,11 +66,22 @@ select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);backgro
         <div class="mebtn" id="meBtns" hidden><button class="btn" id="nickBtn" type="button">Đổi tên</button><button class="btn ghost" id="outBtn" type="button">Đăng xuất</button></div>
       </div>
     </div>
-    <nav class="tabs" aria-label="Trang"><a href="#flashcard">Flashcard</a><a href="#lam-bai">Làm bài</a><a href="#xep-hang">Bảng xếp hạng</a><a href="#quan-tri" id="adminTab" hidden>Quản trị</a></nav>
+    <nav class="tabs" aria-label="Trang"><a href="#flashcard">Flashcard</a><a href="#lam-bai">Làm bài</a><a href="#ai-moi" id="aiTab" hidden>AI mới tạo</a><a href="#xep-hang">Bảng xếp hạng</a><a href="#quan-tri" id="adminTab" hidden>Quản trị</a></nav>
   </div>
 </header>
 
 <main>
+<!-- ================= THANH CHỌN MÔN (flashcard + làm bài) ================= -->
+<style>
+.scopeband{background:var(--bsoft);padding-block:14px;border-bottom:1.5px solid var(--line)}
+.scopebar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.scopebar label{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;color:var(--blue)}
+.scopebar select{max-width:min(22em,100%)}
+.scopebar .lot{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-weight:600}
+@media(max-width:560px){.scopebar label{flex:1 1 100%}.scopebar label select{flex:1}}
+</style>
+<div class="band scopeband" id="scopeBand" hidden><div class="wrap scopebar" id="scopeBar"></div></div>
+
 <!-- ================= TRANG FLASHCARD ================= -->
 <style>
 .mapband{background:var(--paper);background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--line) 31px 32px)}
@@ -111,7 +122,7 @@ select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);backgro
 .prog{height:8px;background:var(--bsoft);border-radius:4px;overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--ok);transition:width .3s}
 </style>
 <section class="view" id="v-flashcard">
-  <div class="band mapband"><div class="wrap">
+  <div class="band mapband" id="gridBand"><div class="wrap">
     <div class="maphead">
       <h2>Chọn thì để ôn</h2>
       <div class="legend"><span style="--c:var(--rsoft)">Dưới 50% đúng — cần ôn</span><span style="--c:var(--card)">50–79%</span><span style="--c:var(--bsoft)">Từ 80% — vững</span></div>
@@ -122,7 +133,6 @@ select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);backgro
   <div class="band"><div class="wrap">
     <div class="fctl">
       <div class="chips" id="flLv" role="group" aria-label="Mức độ"></div>
-      <select id="flTense" aria-label="Chọn thì"></select>
       <label class="small" style="display:flex;gap:6px;align-items:center;min-height:44px"><input type="checkbox" id="flOnly" style="width:20px;height:20px"> Chỉ thẻ chưa thuộc</label>
       <button class="btn" id="flShuf" type="button">Trộn thẻ</button>
     </div>
@@ -146,6 +156,7 @@ select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);backgro
 <!-- ================= TRANG LÀM BÀI ================= -->
 <style>
 .picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 20px}
+.picks.four{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:1000px){.picks.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.picks{grid-template-columns:minmax(0,1fr)}}
 .lvc{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:16px;min-height:44px;display:flex;flex-direction:column;gap:6px}
 .lvc[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 3px var(--bsoft)}
@@ -178,6 +189,33 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 <section class="view band" id="v-lam-bai"><div class="wrap"><div class="panel" id="testBox"></div></div></section>
 
+<!-- ================= TRANG AI MỚI TẠO ================= -->
+<style>
+.lots{display:grid;gap:14px;margin-top:16px}
+.lotc{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.lotc h3{font-size:18px}.lotc .meta{font-size:14px;color:var(--mute);margin:4px 0 10px}
+.lotc summary{cursor:pointer;font-weight:600;color:var(--blue);min-height:36px;display:flex;align-items:center}
+.items{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.items li{border-top:1px solid var(--line);padding-top:8px;overflow-wrap:anywhere}
+.items .ans{color:var(--ok);font-weight:600}.items .tag{font-size:12px;font-weight:700;color:var(--red);margin-right:6px}
+.howto ol{margin:8px 0 0;padding-left:20px}.howto li{margin-bottom:6px}
+.howto code{background:var(--paper);padding:1px 6px;border-radius:6px}
+</style>
+<section class="view band" id="v-ai-moi"><div class="wrap">
+  <h2>AI mới tạo</h2>
+  <p class="muted" style="margin:6px 0 0">Những lô câu hỏi và flashcard Claude tạo cho riêng bạn, mới nhất trước. Mọi mục đã nằm trong ngân hàng và học được ngay.</p>
+  <details class="panel howto" style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Cách nhờ Claude tạo câu hỏi</summary>
+    <ol>
+      <li>Mở Claude (web hoặc app), bật connector <b>BunNhimLearn</b> trong ô chat.</li>
+      <li>Gửi ảnh trang sách/vở hoặc dán đoạn cần ôn, kèm lời nhắn, ví dụ: <code>Tạo 10 flashcard, 8 trắc nghiệm và 6 câu điền chỗ trống môn Sinh học tế bào cho <span id="howName">tên bạn</span></code>.</li>
+      <li>Claude lưu thẳng vào đây. Muốn đổi thì nói tiếp, ví dụ: <code>sửa câu #233 cho dễ hơn</code> hoặc <code>bỏ lô vừa rồi, làm lại khó hơn</code>.</li>
+    </ol>
+    <p class="small muted" style="margin:8px 0 0">Hai người dùng chung tài khoản Claude, nên hãy nói tên mình để lô câu hỏi vào đúng mục của bạn.</p>
+  </details>
+  <div class="lots" id="lots"></div>
+  <div class="actions"><button class="btn" type="button" id="lotMore" hidden>Xem các lô cũ hơn</button></div>
+</div></section>
+
 <!-- ================= TRANG BẢNG XẾP HẠNG ================= -->
 <style>
 .rfilter{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:14px 0 20px}
@@ -201,6 +239,7 @@ textarea.code{width:100%;min-height:96px;border:1.5px solid var(--line);border-r
   <div class="rfilter">
     <div class="chips" id="rMode" role="group" aria-label="Phần thi"></div>
     <div class="chips" id="rLv" role="group" aria-label="Mức độ"></div>
+    <select id="rSubj" aria-label="Môn"></select>
   </div>
   <div class="panel">
     <h3>Xếp hạng</h3>
@@ -216,13 +255,13 @@ textarea.code{width:100%;min-height:96px;border:1.5px solid var(--line);border-r
     </div>
     <div class="panel">
       <div class="tiles" id="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
-      <h3>Thì bạn cần ôn thêm</h3>
+      <h3>Chủ đề cần ôn thêm</h3>
       <ol class="weak" id="weak"></ol>
     </div>
   </div>
   <div class="panel" style="margin-top:20px">
     <h3>Lịch sử các lần làm của bạn</h3>
-    <div class="scroll"><table id="hist"><thead><tr><th>Thời gian</th><th>Phần</th><th>Mức</th><th class="n">Đúng</th><th class="n">Điểm</th><th class="n">Thời lượng</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll"><table id="hist" class="stack"><thead><tr><th>Thời gian</th><th>Môn</th><th>Phần</th><th>Mức</th><th class="n">Đúng</th><th class="n">Điểm</th><th class="n">Thời lượng</th><th></th></tr></thead><tbody></tbody></table></div>
   </div>
 </div></section>
 <!-- ================= TRANG QUẢN TRỊ ================= -->
@@ -252,6 +291,8 @@ textarea.code{width:100%;min-height:96px;border:1.5px solid var(--line);border-r
 .pill.new{background:var(--rsoft);color:var(--red)}.pill.done{background:var(--oksoft);color:var(--ok)}.pill.mute{background:var(--paper);color:var(--mute)}
 .linkbtn{background:none;border:0;padding:4px 0;color:var(--mute);text-decoration:underline;font-size:14px;min-height:32px}.linkbtn:hover{color:var(--red)}
 .back-pre{white-space:pre-line}
+.sjn{border-top:1.5px solid var(--line);padding:12px 0}.sjn>.ahead h3{font-size:18px}.sjs{list-style:none;margin:8px 0 0;padding:0 0 0 18px;display:grid;gap:8px}.sjs li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}.sjs .acts{display:flex;gap:6px}.sjs .acts .btn{min-height:36px;padding:4px 10px;font-size:14px}
+.gap{display:inline-block;min-width:3em;border-bottom:2px solid var(--red)}
 .acols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media(max-width:960px){.acols{grid-template-columns:minmax(0,1fr)}}
 /* bảng quản trị nhiều cột: dưới 1000px chuyển thành từng thẻ (nhãn cột bên trái) */
 @media(max-width:1000px){.qt.stack thead{display:none}.qt.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.qt.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8.5em!important;text-align:start!important}.qt.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mute);font-size:14px}.qt.stack td:empty{display:none}.qt .qq{max-width:none}}
@@ -280,12 +321,14 @@ textarea.code{width:100%;min-height:96px;border:1.5px solid var(--line);border-r
       <div class="afil">
         <select id="aKind" aria-label="Loại"><option value="">Mọi loại</option><option value="mcq">Trắc nghiệm</option><option value="essay">Tự luận</option></select>
         <select id="aLevel" aria-label="Mức"><option value="">Mọi mức</option><option value="1">Dễ</option><option value="2">Trung bình</option><option value="3">Khó</option></select>
+        <select id="aSubj" aria-label="Môn"></select>
         <select id="aTense" aria-label="Thì"></select>
+        <select id="aOrigin" aria-label="Nguồn"><option value="">Mọi nguồn</option><option value="ai">AI tạo</option><option value="manual">Tạo tay</option><option value="import">Nhập JSON</option><option value="seed">Có sẵn</option></select>
         <select id="aActive" aria-label="Trạng thái"><option value="">Đang dùng &amp; đã ẩn</option><option value="true">Đang dùng</option><option value="false">Đã ẩn</option></select>
         <input id="aQ" type="search" placeholder="Tìm theo nội dung…" aria-label="Tìm">
       </div>
       <p class="small muted" id="aCount"></p>
-      <div class="scroll"><table class="qt stack" id="qTable"><thead><tr><th class="n">#</th><th>Loại</th><th>Mức</th><th>Thì</th><th>Câu hỏi</th><th>Thao tác</th></tr></thead><tbody></tbody></table></div>
+      <div class="scroll"><table class="qt stack" id="qTable"><thead><tr><th class="n">#</th><th>Loại</th><th>Mức</th><th>Môn · chủ đề</th><th>Câu hỏi</th><th>Thao tác</th></tr></thead><tbody></tbody></table></div>
     </div>
   </div>
 
@@ -333,15 +376,24 @@ textarea.code{width:100%;min-height:96px;border:1.5px solid var(--line);border-r
   <div class="asub" id="as-flashcard">
     <div class="panel">
       <div class="ahead"><h3>Thẻ flashcard</h3><button class="btn pri" type="button" id="fcNew">+ Thêm thẻ</button></div>
-      <p class="small muted" style="margin:6px 0 0">Viết [[chữ]] để tô đậm, xuống dòng được giữ nguyên. Thẻ ẩn không hiện cho người học nhưng vẫn giữ lại. Phần lý thuyết bên cạnh thẻ lấy từ <code>tenses.js</code>.</p>
+      <p class="small muted" style="margin:6px 0 0">Viết [[chữ]] để tô đậm, xuống dòng được giữ nguyên. Thẻ ẩn không hiện cho người học nhưng vẫn giữ lại. Thẻ điền chỗ trống: mặt trước có ___, mặt sau là câu đầy đủ. Lý thuyết 12 thì bên cạnh thẻ tiếng Anh lấy từ <code>tenses.js</code>.</p>
       <div class="afil">
+        <select id="fcSubj" aria-label="Môn"></select>
         <select id="fcTense" aria-label="Thì"></select>
         <select id="fcKind" aria-label="Loại thẻ"></select>
         <select id="fcActive" aria-label="Trạng thái"><option value="">Đang dùng &amp; đã ẩn</option><option value="true">Đang dùng</option><option value="false">Đã ẩn</option></select>
         <input id="fcQ" type="search" placeholder="Tìm trong mặt trước/sau…" aria-label="Tìm thẻ">
       </div>
       <p class="small muted" id="fcCount"></p>
-      <div class="scroll"><table class="qt stack" id="fcTable"><thead><tr><th class="n">Thứ tự</th><th>Thì</th><th>Loại</th><th>Mặt trước</th><th>Mặt sau</th><th>Thao tác</th></tr></thead><tbody></tbody></table></div>
+      <div class="scroll"><table class="qt stack" id="fcTable"><thead><tr><th class="n">Thứ tự</th><th>Môn · chủ đề</th><th>Loại</th><th>Mặt trước</th><th>Mặt sau</th><th>Thao tác</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+
+  <div class="asub" id="as-mon-hoc">
+    <div class="panel">
+      <div class="ahead"><h3>Ngành và môn học</h3><button class="btn pri" type="button" id="sjNew">+ Thêm ngành</button></div>
+      <p class="small muted" style="margin:6px 0 0">Câu hỏi và thẻ thuộc về một môn, môn nằm trong một ngành. Chủ đề trong môn do người tạo câu hỏi (hoặc Claude) đặt. Xóa ngành/môn sẽ ẩn mọi câu hỏi và thẻ bên trong cho tới khi khôi phục từ thùng rác.</p>
+      <div id="sjTree" style="margin-top:14px"></div>
     </div>
   </div>
 
@@ -349,7 +401,7 @@ textarea.code{width:100%;min-height:96px;border:1.5px solid var(--line);border-r
     <div class="panel">
       <div class="ahead"><h3>Thùng rác</h3><button class="btn danger" type="button" id="trEmpty">Dọn sạch thùng rác</button></div>
       <p class="small muted" style="margin:6px 0 0">Mọi thứ bị xóa đều nằm ở đây cho đến khi bạn khôi phục hoặc xóa vĩnh viễn. Xóa vĩnh viễn thì không lấy lại được; xóa vĩnh viễn một người học sẽ xóa luôn mọi lượt làm của họ.</p>
-      <div class="afil"><select id="trType" aria-label="Loại"><option value="">Mọi loại</option><option value="questions">Câu hỏi</option><option value="users">Người học</option><option value="attempts">Lượt làm</option><option value="flashcards">Flashcard</option><option value="reports">Báo lỗi</option></select></div>
+      <div class="afil"><select id="trType" aria-label="Loại"><option value="">Mọi loại</option><option value="questions">Câu hỏi</option><option value="users">Người học</option><option value="attempts">Lượt làm</option><option value="flashcards">Flashcard</option><option value="reports">Báo lỗi</option><option value="subjects">Ngành/môn</option></select></div>
       <p class="small muted" id="trCount"></p>
       <div class="scroll"><table class="qt stack" id="trTable"><thead><tr><th>Loại</th><th>Nội dung</th><th>Chi tiết</th><th>Xóa lúc</th><th>Xóa bởi</th><th>Thao tác</th></tr></thead><tbody></tbody></table></div>
     </div>
@@ -385,6 +437,9 @@ textarea.code{width:100%;min-height:96px;border:1.5px solid var(--line);border-r
     <p class="small" id="rpErr" style="color:var(--red);margin:4px 0 0"></p>
     <div class="actions"><button class="btn pri" type="submit">Gửi báo lỗi</button><button class="btn" type="button" data-close>Hủy</button></div>
   </form>
+</div>
+<div class="ov" id="atOv" role="dialog" aria-modal="true" aria-labelledby="atT">
+  <div class="dlg wide"><div id="atBody"></div><div class="actions"><button class="btn" type="button" data-close>Đóng</button></div></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastUndo">Hoàn tác</button></div>
 

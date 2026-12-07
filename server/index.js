@@ -1,4 +1,5 @@
-// API ôn 12 thì: đăng nhập Gmail, lấy đề, nộp bài, bảng xếp hạng, flashcard, báo lỗi; phần quản trị ở admin.js.
+// API học đa môn: đăng nhập Gmail, lấy đề, nộp bài, bảng xếp hạng, flashcard, báo lỗi.
+// Ngân hàng câu hỏi & mục AI ở bank.js, connector Claude ở mcp.js, quản trị ở admin.js.
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -7,7 +8,8 @@ const cors = require('cors');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
 const { pool, migrate } = require('./db');
-const { cleanName, validateReport } = require('./validate');
+const { cleanName, validateReport, intIn, text } = require('./validate');
+const content = require('./content');
 
 const PORT = process.env.PORT || 3000;
 // Client ID hợp lệ có dạng ….apps.googleusercontent.com. Bỏ qua lỗi dán thường gặp (ngoặc kép, khoảng trắng,
@@ -39,7 +41,9 @@ const app = express();
 app.set('trust proxy', 1);
 const origins = (process.env.CORS_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean);
 app.use(cors({ origin: origins.length ? origins : true }));
-app.use(express.json({ limit: '300kb' }));
+// /mcp (connector Claude) tự đọc body với giới hạn lớn hơn: một lần thêm tối đa 200 câu hỏi.
+const json = express.json({ limit: '300kb' });
+app.use((req, res, next) => (req.path === '/mcp' || req.path.startsWith('/mcp/') ? next() : json(req, res, next)));
 
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const bad = (res, msg, code = 400) => res.status(code).json({ error: msg });
@@ -134,10 +138,23 @@ app.put('/api/me', requireAuth, wrap(async (req, res) => {
 // ---------- câu hỏi & đề ----------
 app.get('/api/questions/stats', wrap(async (req, res) => {
   const { rows } = await pool.query(
-    'SELECT kind, level, count(*)::int AS n FROM questions WHERE active AND deleted_at IS NULL GROUP BY kind, level ORDER BY kind, level'
-  );
+    `SELECT kind, level, count(*)::int AS n FROM questions WHERE active AND deleted_at IS NULL AND ${SCOPE_SQL}
+     GROUP BY kind, level ORDER BY kind, level`, scopeArgs(await scopeOf(req.query)));
   res.json({ stats: rows });
 }));
+
+// Phạm vi môn/chủ đề cho đề và flashcard. Không chọn môn = môn Tiếng Anh (12 thì) như trước.
+// batch_id: chỉ các mục của một lô AI (mục "AI mới tạo"), bỏ qua môn/chủ đề.
+async function scopeOf(src) {
+  const batch_id = intIn(src.batch_id, 1, 2 ** 31 - 1);
+  const subject_id = intIn(src.subject_id, 1, 2 ** 31 - 1) || await content.englishSubjectId();
+  let topics = Array.isArray(src.topics) ? src.topics : src.topic ? [src.topic] : [];
+  topics = topics.map((t) => text(t, 80).toLowerCase()).filter(Boolean).slice(0, 50);
+  return { subject_id, topics, batch_id };
+}
+const SCOPE_SQL = `(CASE WHEN $3::int IS NOT NULL THEN batch_id = $3
+  ELSE subject_id = $1 AND (cardinality($2::text[]) = 0 OR lower(topic) = ANY($2::text[])) END)`;
+const scopeArgs = (sc) => [sc.subject_id, sc.topics, sc.batch_id];
 
 const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -155,7 +172,7 @@ app.post('/api/tests', optionalAuth, wrap(async (req, res) => {
   const mode = b.mode;
   if (!['quiz', 'essay', 'mix'].includes(mode)) return bad(res, 'Phần thi không hợp lệ.');
   const level = Number(b.level);
-  if (mode !== 'mix' && ![1, 2, 3].includes(level)) return bad(res, 'Mức độ không hợp lệ.');
+  if (mode !== 'mix' && ![0, 1, 2, 3].includes(level)) return bad(res, 'Mức độ không hợp lệ.'); // 0 = cả 3 mức
   const n = Math.max(5, Math.min(20, Number(b.n) || 20));
 
   const seen = new Map();
@@ -170,11 +187,16 @@ app.post('/api/tests', optionalAuth, wrap(async (req, res) => {
     b.avoid.slice(-1000).forEach((id, i) => { if (Number.isInteger(id)) seen.set(id, i + 1); });
   }
 
-  const { rows: all } = await pool.query('SELECT id, kind, level, tense, data FROM questions WHERE active AND deleted_at IS NULL');
-  const bank = (kind, lv) => all.filter((q) => q.kind === kind && q.level === lv);
+  const sc = await scopeOf(b);
+  const { rows: all } = await pool.query(
+    `SELECT id, kind, level, tense, subject_id, topic, data FROM questions
+     WHERE active AND deleted_at IS NULL AND ${SCOPE_SQL}`, scopeArgs(sc));
+  const bank = (kind, lv) => all.filter((q) => q.kind === kind && (!lv || q.level === lv));
 
   let items;
-  if (mode === 'mix') {
+  if (mode === 'mix' && sc.batch_id) {
+    items = shuffle(pick(all, 20, seen)); // lô AI: mọi câu trong lô (tối đa 20), không chia theo mức
+  } else if (mode === 'mix') {
     const plan = { 1: [4, 3], 2: [4, 3], 3: [4, 2] };
     items = [];
     for (const lv of [1, 2, 3]) {
@@ -194,36 +216,51 @@ app.post('/api/attempts', requireAuth, wrap(async (req, res) => {
   const mode = b.mode;
   if (!['quiz', 'essay', 'mix'].includes(mode)) return bad(res, 'Phần thi không hợp lệ.');
   const level = mode === 'mix' ? 0 : Number(b.level);
-  if (mode !== 'mix' && ![1, 2, 3].includes(level)) return bad(res, 'Mức độ không hợp lệ.');
+  if (mode !== 'mix' && ![0, 1, 2, 3].includes(level)) return bad(res, 'Mức độ không hợp lệ.');
   const items = Array.isArray(b.items) ? b.items : [];
   if (items.length < 1 || items.length > 25) return bad(res, 'Bài làm phải có từ 1 đến 25 câu.');
   const ids = items.map((x) => Number(x && x.id));
   if (!ids.every(Number.isInteger) || new Set(ids).size !== ids.length) return bad(res, 'Danh sách câu không hợp lệ.');
-  const { rows } = await pool.query('SELECT id, tense FROM questions WHERE id = ANY($1::int[])', [ids]);
+  const { rows } = await pool.query('SELECT id, tense, topic, subject_id FROM questions WHERE id = ANY($1::int[])', [ids]);
   if (rows.length !== ids.length) return bad(res, 'Có câu hỏi không còn trong ngân hàng.');
-  const tenseOf = new Map(rows.map((r) => [r.id, r.tense]));
-  const byTense = {};
+  const qOf = new Map(rows.map((r) => [r.id, r]));
+  const byTense = {}, byTopic = {};
+  const bump = (m, k, ok) => { if (!k) return; m[k] = m[k] || [0, 0]; m[k][1]++; if (ok) m[k][0]++; };
   let score = 0;
   items.forEach((x, i) => {
-    const t = tenseOf.get(ids[i]);
-    byTense[t] = byTense[t] || [0, 0];
-    byTense[t][1]++;
-    if (x.ok === true) { byTense[t][0]++; score++; }
+    const q = qOf.get(ids[i]), ok = x.ok === true;
+    bump(byTense, q.tense, ok);
+    bump(byTopic, q.topic, ok);
+    if (ok) score++;
   });
+  // Môn của lượt làm: môn gửi lên, nếu không có thì môn chung của các câu (khi tất cả cùng một môn).
+  const subs = [...new Set(rows.map((r) => r.subject_id))];
+  const subject_id = intIn(b.subject_id, 1, 2 ** 31 - 1) || (subs.length === 1 ? subs[0] : null);
+  const topic = text(b.topic, 80) || null;
   const total = ids.length;
   const pct = Math.round((score / total) * 100);
   const duration = Math.max(0, Math.min(6 * 3600, Math.round(Number(b.duration) || 0)));
-  const { rows: ins } = await pool.query(
-    `INSERT INTO attempts (user_id, mode, level, score, total, pct, duration, by_tense, question_ids)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
-    [req.user.id, mode, level, score, total, pct, duration, byTense, ids]
-  );
-  res.json({ attempt: attemptOut(ins[0]) });
+  const attempt = await content.tx(async (c) => {
+    const { rows: ins } = await c.query(
+      `INSERT INTO attempts (user_id, mode, level, score, total, pct, duration, by_tense, by_topic, question_ids, subject_id, topic)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
+      [req.user.id, mode, level, score, total, pct, duration, byTense, byTopic, ids, subject_id, topic]);
+    for (let i = 0; i < items.length; i++) {
+      // answer: chỉ số đáp án đã chọn (trắc nghiệm) hoặc mảng chữ đã điền; giới hạn kích thước để không lưu rác.
+      let answer = items[i].answer === undefined ? null : items[i].answer;
+      if (answer !== null && JSON.stringify(answer).length > 2000) answer = null;
+      await c.query('INSERT INTO attempt_items (attempt_id, pos, question_id, ok, answer) VALUES ($1,$2,$3,$4,$5)',
+        [ins[0].id, i, ids[i], items[i].ok === true, JSON.stringify(answer)]);
+    }
+    return ins[0];
+  });
+  res.json({ attempt: attemptOut(attempt) });
 }));
 
 const attemptOut = (a) => ({
   id: a.id, mode: a.mode, level: a.level, score: a.score, total: a.total, pct: a.pct,
-  duration: a.duration, byTense: a.by_tense, at: new Date(a.created_at).getTime(),
+  duration: a.duration, byTense: a.by_tense, byTopic: a.by_topic, subjectId: a.subject_id, topic: a.topic,
+  at: new Date(a.created_at).getTime(),
 });
 
 // ---------- bảng xếp hạng & lịch sử ----------
@@ -235,12 +272,13 @@ function modeLevel(q) {
 
 app.get('/api/leaderboard', wrap(async (req, res) => {
   const { mode, level } = modeLevel(req.query);
+  const subject = intIn(req.query.subject_id, 1, 2 ** 31 - 1);
   const { rows } = await pool.query(
     `WITH a AS (
        SELECT user_id, pct, created_at,
               row_number() OVER (PARTITION BY user_id ORDER BY created_at) AS rn,
               count(*)     OVER (PARTITION BY user_id) AS cnt
-       FROM attempts WHERE deleted_at IS NULL AND mode=$1 AND ($2::int = 0 OR level=$2::int))
+       FROM attempts WHERE deleted_at IS NULL AND mode=$1 AND ($2::int = 0 OR level=$2::int) AND ($3::int IS NULL OR subject_id=$3))
      SELECT u.id, COALESCE(u.name, 'Chưa đặt tên') AS name,
             max(a.cnt)::int AS n, max(a.pct)::int AS best, round(avg(a.pct))::int AS avg,
             max(a.pct) FILTER (WHERE a.rn = a.cnt)::int AS last,
@@ -249,7 +287,7 @@ app.get('/api/leaderboard', wrap(async (req, res) => {
      FROM a JOIN users u ON u.id = a.user_id AND u.deleted_at IS NULL
      GROUP BY u.id, u.name
      ORDER BY best DESC, avg DESC, n DESC`,
-    [mode, level]
+    [mode, level, subject]
   );
   res.json({ mode, level, rows: rows.map((r) => ({ ...r, last_at: Number(r.last_at) })) });
 }));
@@ -262,8 +300,8 @@ app.get('/api/users/:id/attempts', wrap(async (req, res) => {
   if (!u.rows[0]) return bad(res, 'Không tìm thấy người này.', 404);
   const { rows } = await pool.query(
     `SELECT * FROM (SELECT * FROM attempts WHERE user_id=$1 AND deleted_at IS NULL AND mode=$2 AND ($3::int = 0 OR level=$3::int)
-       ORDER BY created_at DESC LIMIT 300) x ORDER BY created_at`,
-    [id, mode, level]
+       AND ($4::int IS NULL OR subject_id=$4) ORDER BY created_at DESC LIMIT 300) x ORDER BY created_at`,
+    [id, mode, level, intIn(req.query.subject_id, 1, 2 ** 31 - 1)]
   );
   res.json({ user: { id, name: u.rows[0].name }, attempts: rows.map(attemptOut) });
 }));
@@ -276,10 +314,28 @@ app.get('/api/me/attempts', requireAuth, wrap(async (req, res) => {
   res.json({ attempts: rows.map(attemptOut) });
 }));
 
+// Xem lại một lượt làm: từng câu (nội dung hiện tại của câu hỏi), đã trả lời gì, đúng hay sai.
+app.get('/api/me/attempts/:id', requireAuth, wrap(async (req, res) => {
+  const id = intIn(req.params.id, 1, 2 ** 31 - 1);
+  if (!id) return bad(res, 'Mã lượt làm không hợp lệ.');
+  const { rows: a } = await pool.query('SELECT * FROM attempts WHERE id=$1 AND user_id=$2 AND deleted_at IS NULL', [id, req.user.id]);
+  if (!a[0]) return bad(res, 'Không tìm thấy lượt làm này.', 404);
+  const { rows } = await pool.query(
+    `SELECT ai.pos, ai.ok, ai.answer, q.* FROM attempt_items ai LEFT JOIN questions q ON q.id = ai.question_id
+     WHERE ai.attempt_id=$1 ORDER BY ai.pos`, [id]);
+  res.json({
+    attempt: attemptOut(a[0]),
+    items: rows.map((r) => ({ pos: r.pos, ok: r.ok, answer: r.answer, question: r.id ? content.rowToItem('questions', r) : null })),
+  });
+}));
+
 // ---------- flashcard & báo lỗi (công khai) ----------
 app.get('/api/flashcards', wrap(async (req, res) => {
+  const sc = await scopeOf(req.query);
   const { rows } = await pool.query(
-    'SELECT id, code, tense, kind, front, back FROM flashcards WHERE active AND deleted_at IS NULL ORDER BY sort, id'
+    `SELECT id, code, tense, subject_id, topic, kind, level, front, back FROM flashcards
+     WHERE active AND deleted_at IS NULL AND ${SCOPE_SQL}
+     ORDER BY sort, id`, scopeArgs(sc)
   );
   res.json({ cards: rows });
 }));
@@ -307,7 +363,9 @@ app.post('/api/reports', optionalAuth, wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
-// ---------- quản trị ----------
+// ---------- ngân hàng câu hỏi, mục AI mới tạo, connector Claude, quản trị ----------
+require('./bank')(app, { wrap, bad, requireAuth, requireAdmin });
+require('./mcp')(app, { pool });
 require('./admin')(app, { pool, wrap, bad, requireAdmin, isAdmin });
 
 // ---------- giao diện (để Railway cũng tự phục vụ trang web nếu muốn) ----------
@@ -318,7 +376,7 @@ app.use('/api', (req, res) => bad(res, 'Không có đường dẫn này.', 404))
 app.use((err, req, res, next) => {
   if (!err.status || err.status >= 500) console.error(err);
   if (err.type === 'entity.parse.failed') return bad(res, 'Dữ liệu gửi lên không phải JSON hợp lệ.');
-  if (err.status === 403 || err.status === 409) return bad(res, err.message, err.status);
+  if (err instanceof content.ContentError || err.status === 403 || err.status === 409) return bad(res, err.message, err.status || 400);
   bad(res, 'Lỗi máy chủ, hãy thử lại.', 500);
 });
 

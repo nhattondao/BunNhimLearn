@@ -1,9 +1,11 @@
 // API quản trị: CRUD cho câu hỏi, lượt làm (xếp hạng), người học, báo lỗi, flashcard, cùng thùng rác (xóa mềm).
 // Xóa = đặt deleted_at (vào thùng rác); khôi phục = bỏ deleted_at; xóa vĩnh viễn chỉ làm được với dòng đã ở thùng rác.
-const { TENSES, MODES, validateQuestion, validateCard, validateAttempt, validateUser, validateReport } = require('./validate');
+const { TENSES, MODES, CARD_KINDS, validateQuestion, validateCard, validateAttempt, validateUser, validateReport } = require('./validate');
+const content = require('./content');
 
-const RES = ['questions', 'users', 'attempts', 'flashcards', 'reports'];
-const NAME = { questions: 'câu hỏi', users: 'người học', attempts: 'lượt làm', flashcards: 'thẻ', reports: 'báo lỗi' };
+const RES = ['questions', 'users', 'attempts', 'flashcards', 'reports', 'subjects'];
+const NAME = { questions: 'câu hỏi', users: 'người học', attempts: 'lượt làm', flashcards: 'thẻ', reports: 'báo lỗi', subjects: 'ngành/môn' };
+const ITEM = { questions: 'question', flashcards: 'flashcard' }; // bảng có ghi lịch sử
 const RES_RE = RES.join('|');
 
 module.exports = function admin(app, { pool, wrap, bad, requireAdmin, isAdmin }) {
@@ -23,6 +25,9 @@ module.exports = function admin(app, { pool, wrap, bad, requireAdmin, isAdmin })
   const post = (path, fn) => app.post('/api/admin' + path, requireAdmin, wrap(fn));
   const put = (path, fn) => app.put('/api/admin' + path, requireAdmin, wrap(fn));
   const del = (path, fn) => app.delete('/api/admin' + path, requireAdmin, wrap(fn));
+  // Ghi lịch sử cho câu hỏi/thẻ sửa từ trang quản trị.
+  const hist = (table, row, action, req) => content.logHistory(pool, ITEM[table], row.id, action,
+    content.rowToItem(table, row), { userId: req.user.id, via: 'admin', batchId: row.batch_id });
   const dup = (e, msg) => { if (e.code === '23505') { const x = new Error(msg); x.status = 409; throw x; } throw e; };
 
   // ---------- tổng quan (số trên các thẻ mục) ----------
@@ -36,7 +41,7 @@ module.exports = function admin(app, { pool, wrap, bad, requireAdmin, isAdmin })
       (SELECT count(*) FROM reports    WHERE deleted_at IS NULL AND status = 'new')::int AS reports_new,
       ((SELECT count(*) FROM questions WHERE deleted_at IS NOT NULL) + (SELECT count(*) FROM users WHERE deleted_at IS NOT NULL)
        + (SELECT count(*) FROM attempts WHERE deleted_at IS NOT NULL) + (SELECT count(*) FROM flashcards WHERE deleted_at IS NOT NULL)
-       + (SELECT count(*) FROM reports WHERE deleted_at IS NOT NULL))::int AS trash`);
+       + (SELECT count(*) FROM reports WHERE deleted_at IS NOT NULL) + (SELECT count(*) FROM subjects WHERE deleted_at IS NOT NULL))::int AS trash`);
     res.json(rows[0]);
   });
 
@@ -48,20 +53,28 @@ module.exports = function admin(app, { pool, wrap, bad, requireAdmin, isAdmin })
     if (['mcq', 'essay'].includes(q.kind)) w.add('kind = ?', q.kind);
     if ([1, 2, 3].includes(Number(q.level))) w.add('level = ?', Number(q.level));
     if (TENSES.includes(q.tense)) w.add('tense = ?', q.tense);
+    if (idOf(q.subject_id)) w.add('subject_id = ?', idOf(q.subject_id));
+    if (typeof q.topic === 'string' && q.topic.trim()) w.add('lower(topic) = lower(?)', q.topic.trim());
+    if (['seed', 'manual', 'import', 'ai'].includes(q.origin)) w.add('origin = ?', q.origin);
     if (q.active === 'true' || q.active === 'false') w.add('active = ?', q.active === 'true');
     if (typeof q.q === 'string' && q.q.trim()) w.add('data::text ILIKE ?', like(q.q));
     const { rows } = await pool.query(
-      `SELECT id, kind, level, tense, data, active, updated_at FROM questions ${w.sql()} ORDER BY id DESC LIMIT 600`, w.args);
+      `SELECT id, kind, level, tense, subject_id, topic, origin, batch_id, created_by, data, active, updated_at
+       FROM questions ${w.sql()} ORDER BY id DESC LIMIT 600`, w.args);
     res.json({ questions: rows });
   });
 
   post('/questions', async (req, res) => {
     const v = validateQuestion(req.body);
     if (v.error) return bad(res, v.error);
-    const { kind, level, tense, data } = v.value;
+    const { kind, level, tense, subject_id, topic, data } = await content.fillLegacy(v.value);
+    const se = await content.checkSubject(pool, subject_id);
+    if (se) return bad(res, se);
     const { rows } = await pool.query(
-      'INSERT INTO questions (kind, level, tense, data, active, created_by) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *',
-      [kind, level, tense, data, req.body.active !== false, req.user.id]);
+      `INSERT INTO questions (kind, level, tense, subject_id, topic, data, active, created_by, origin)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'manual') RETURNING *`,
+      [kind, level, tense, subject_id, topic, data, req.body.active !== false, req.user.id]);
+    await hist('questions', rows[0], 'create', req);
     res.json({ question: rows[0] });
   });
 
@@ -72,14 +85,19 @@ module.exports = function admin(app, { pool, wrap, bad, requireAdmin, isAdmin })
     for (let i = 0; i < list.length; i++) {
       const v = validateQuestion(list[i]);
       if (v.error) return bad(res, `Câu thứ ${i + 1}: ${v.error}`);
+      await content.fillLegacy(v.value);
+      const se = await content.checkSubject(pool, v.value.subject_id);
+      if (se) return bad(res, `Câu thứ ${i + 1}: ${se}`);
       vals.push(v.value);
     }
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
       for (const v of vals) {
-        await client.query('INSERT INTO questions (kind, level, tense, data, created_by) VALUES ($1,$2,$3,$4,$5)',
-          [v.kind, v.level, v.tense, v.data, req.user.id]);
+        const { rows } = await client.query(
+          `INSERT INTO questions (kind, level, tense, subject_id, topic, data, created_by, origin) VALUES ($1,$2,$3,$4,$5,$6,$7,'import') RETURNING *`,
+          [v.kind, v.level, v.tense, v.subject_id, v.topic, v.data, req.user.id]);
+        await content.logHistory(client, 'question', rows[0].id, 'create', content.rowToItem('questions', rows[0]), { userId: req.user.id, via: 'import' });
       }
       await client.query('COMMIT');
     } catch (e) {
@@ -101,12 +119,16 @@ module.exports = function admin(app, { pool, wrap, bad, requireAdmin, isAdmin })
     } else {
       const v = validateQuestion(b);
       if (v.error) return bad(res, v.error);
-      const { kind, level, tense, data } = v.value;
+      const { kind, level, tense, subject_id, topic, data } = await content.fillLegacy(v.value);
+      const se = await content.checkSubject(pool, subject_id);
+      if (se) return bad(res, se);
       ({ rows } = await pool.query(
-        'UPDATE questions SET kind=$1, level=$2, tense=$3, data=$4, active=$5, updated_at=now() WHERE id=$6 AND deleted_at IS NULL RETURNING *',
-        [kind, level, tense, data, b.active !== false, id]));
+        `UPDATE questions SET kind=$1, level=$2, tense=$3, subject_id=$4, topic=$5, data=$6, active=$7, updated_at=now()
+         WHERE id=$8 AND deleted_at IS NULL RETURNING *`,
+        [kind, level, tense, subject_id, topic, data, b.active !== false, id]));
     }
     if (!rows[0]) return bad(res, 'Không tìm thấy câu hỏi.', 404);
+    await hist('questions', rows[0], 'update', req);
     res.json({ question: rows[0] });
   });
 
@@ -226,22 +248,29 @@ module.exports = function admin(app, { pool, wrap, bad, requireAdmin, isAdmin })
     w.raw('deleted_at IS NULL');
     if (idOf(q.id)) w.add('id = ?', idOf(q.id));
     if (TENSES.includes(q.tense)) w.add('tense = ?', q.tense);
-    if (['f', 'u', 's', 'x'].includes(q.kind)) w.add('kind = ?', q.kind);
+    if (idOf(q.subject_id)) w.add('subject_id = ?', idOf(q.subject_id));
+    if (typeof q.topic === 'string' && q.topic.trim()) w.add('lower(topic) = lower(?)', q.topic.trim());
+    if (['seed', 'manual', 'import', 'ai'].includes(q.origin)) w.add('origin = ?', q.origin);
+    if (CARD_KINDS.includes(q.kind)) w.add('kind = ?', q.kind);
     if (q.active === 'true' || q.active === 'false') w.add('active = ?', q.active === 'true');
     if (typeof q.q === 'string' && q.q.trim()) w.add('(front ILIKE ? OR back ILIKE ?)', like(q.q));
     const { rows } = await pool.query(
-      `SELECT id, code, tense, kind, front, back, sort, active, updated_at FROM flashcards ${w.sql()} ORDER BY sort, id LIMIT 1000`, w.args);
+      `SELECT id, code, tense, subject_id, topic, origin, batch_id, created_by, kind, level, front, back, sort, active, updated_at
+       FROM flashcards ${w.sql()} ORDER BY sort, id LIMIT 1000`, w.args);
     res.json({ cards: rows });
   });
 
   post('/flashcards', async (req, res) => {
     const v = validateCard(req.body);
     if (v.error) return bad(res, v.error);
-    const c = v.value;
+    const c = await content.fillLegacy(v.value);
+    const se = await content.checkSubject(pool, c.subject_id);
+    if (se) return bad(res, se);
     const { rows } = await pool.query(
-      `INSERT INTO flashcards (tense, kind, front, back, sort, active, created_by)
-       VALUES ($1,$2,$3,$4, COALESCE($5, (SELECT COALESCE(max(sort), 0) + 1 FROM flashcards)), $6, $7) RETURNING *`,
-      [c.tense, c.kind, c.front, c.back, c.sort, c.active, req.user.id]);
+      `INSERT INTO flashcards (tense, subject_id, topic, kind, level, front, back, sort, active, created_by, origin)
+       VALUES ($1,$2,$3,$4,$5,$6,$7, COALESCE($8, (SELECT COALESCE(max(sort), 0) + 1 FROM flashcards)), $9, $10, 'manual') RETURNING *`,
+      [c.tense, c.subject_id, c.topic, c.kind, c.level, c.front, c.back, c.sort, c.active, req.user.id]);
+    await hist('flashcards', rows[0], 'create', req);
     res.json({ card: rows[0] });
   });
 
@@ -255,13 +284,16 @@ module.exports = function admin(app, { pool, wrap, bad, requireAdmin, isAdmin })
     } else {
       const v = validateCard(b);
       if (v.error) return bad(res, v.error);
-      const c = v.value;
+      const c = await content.fillLegacy(v.value);
+      const se = await content.checkSubject(pool, c.subject_id);
+      if (se) return bad(res, se);
       ({ rows } = await pool.query(
-        `UPDATE flashcards SET tense=$1, kind=$2, front=$3, back=$4, sort=COALESCE($5, sort), active=$6, updated_at=now()
-         WHERE id=$7 AND deleted_at IS NULL RETURNING *`,
-        [c.tense, c.kind, c.front, c.back, c.sort, c.active, id]));
+        `UPDATE flashcards SET tense=$1, subject_id=$2, topic=$3, kind=$4, level=$5, front=$6, back=$7, sort=COALESCE($8, sort), active=$9, updated_at=now()
+         WHERE id=$10 AND deleted_at IS NULL RETURNING *`,
+        [c.tense, c.subject_id, c.topic, c.kind, c.level, c.front, c.back, c.sort, c.active, id]));
     }
     if (!rows[0]) return bad(res, 'Không tìm thấy thẻ.', 404);
+    await hist('flashcards', rows[0], 'update', req);
     res.json({ card: rows[0] });
   });
 
@@ -321,9 +353,10 @@ module.exports = function admin(app, { pool, wrap, bad, requireAdmin, isAdmin })
       const { rows } = await pool.query('SELECT email FROM users WHERE id=$1', [id]);
       if (rows[0] && isAdmin(rows[0])) return bad(res, 'Đây là tài khoản quản trị. Hãy bỏ email này khỏi ADMIN_EMAILS trên Railway trước.');
     }
-    const { rowCount } = await pool.query(
-      `UPDATE ${t} SET deleted_at=now(), deleted_by=$2 WHERE id=$1 AND deleted_at IS NULL`, [id, req.user.id]);
-    if (!rowCount) return bad(res, `Không tìm thấy ${NAME[t]} này (có thể đã ở trong thùng rác).`, 404);
+    const { rows } = await pool.query(
+      `UPDATE ${t} SET deleted_at=now(), deleted_by=$2 WHERE id=$1 AND deleted_at IS NULL RETURNING *`, [id, req.user.id]);
+    if (!rows[0]) return bad(res, `Không tìm thấy ${NAME[t]} này (có thể đã ở trong thùng rác).`, 404);
+    if (ITEM[t]) await hist(t, rows[0], 'delete', req);
     res.json({ ok: true });
   });
 
@@ -341,6 +374,8 @@ module.exports = function admin(app, { pool, wrap, bad, requireAdmin, isAdmin })
                         x.deleted_at, d.name AS deleted_by_name FROM flashcards x`,
     reports: `SELECT x.id, x.message AS label, json_build_object('type', x.target_type, 'target', x.target_id, 'status', x.status) AS extra,
                      x.deleted_at, d.name AS deleted_by_name FROM reports x`,
+    subjects: `SELECT x.id, x.name AS label, json_build_object('parent', p.name) AS extra,
+                      x.deleted_at, d.name AS deleted_by_name FROM subjects x LEFT JOIN subjects p ON p.id = x.parent_id`,
   };
   const typesOf = (t) => (RES.includes(t) ? [t] : RES);
 
@@ -358,8 +393,12 @@ module.exports = function admin(app, { pool, wrap, bad, requireAdmin, isAdmin })
   post(`/trash/:res(${RES_RE})/:id/restore`, async (req, res) => {
     const t = req.params.res, id = idOf(req.params.id);
     if (!id) return bad(res, 'Mã không hợp lệ.');
-    const { rowCount } = await pool.query(`UPDATE ${t} SET deleted_at=NULL, deleted_by=NULL WHERE id=$1 AND deleted_at IS NOT NULL`, [id]);
-    if (!rowCount) return bad(res, `Không có ${NAME[t]} #${id} trong thùng rác.`, 404);
+    let rows;
+    try {
+      ({ rows } = await pool.query(`UPDATE ${t} SET deleted_at=NULL, deleted_by=NULL WHERE id=$1 AND deleted_at IS NOT NULL RETURNING *`, [id]));
+    } catch (e) { dup(e, 'Đã có ngành/môn trùng tên đang dùng; hãy đổi tên cái đó trước khi khôi phục.'); }
+    if (!rows[0]) return bad(res, `Không có ${NAME[t]} #${id} trong thùng rác.`, 404);
+    if (ITEM[t]) await hist(t, rows[0], 'restore', req);
     res.json({ ok: true });
   });
 
@@ -377,7 +416,7 @@ module.exports = function admin(app, { pool, wrap, bad, requireAdmin, isAdmin })
     const counts = {};
     try {
       await client.query('BEGIN');
-      for (const t of ['attempts', 'reports', 'flashcards', 'questions', 'users'].filter((x) => typesOf(req.query.type).includes(x))) {
+      for (const t of ['attempts', 'reports', 'flashcards', 'questions', 'users', 'subjects'].filter((x) => typesOf(req.query.type).includes(x))) {
         counts[t] = (await client.query(`DELETE FROM ${t} WHERE deleted_at IS NOT NULL`)).rowCount;
       }
       await client.query('COMMIT');
