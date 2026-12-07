@@ -199,6 +199,41 @@ module.exports = function mcp(app, { pool }) {
       return { learner: u.name || u.email, ...(await content.userStats(u.id, { subjectId: a.subject_id || null })) };
     });
 
+    // ---------- mẫu lời nhắn: trên claude.ai chọn ở nút "+" → BunNhimLearn, điền vài ô rồi gửi kèm ảnh/văn bản ----------
+    const opt = (d) => z.string().max(200).optional().describe(d);
+    const msg = (text) => ({ messages: [{ role: 'user', content: { type: 'text', text } }] });
+    const who = (n) => (n ? `cho người học "${n}" (truyền for_user = "${n}")` : 'cho tôi (hỏi tên tôi nếu chưa rõ ai đang học)');
+
+    server.registerPrompt('tao_bo_on_tap', {
+      title: 'Tạo bộ ôn tập từ ảnh/bài',
+      description: 'Đọc ảnh hoặc văn bản gửi kèm, tạo flashcard + trắc nghiệm + điền chỗ trống và lưu thẳng vào web.',
+      argsSchema: {
+        nguoi_hoc: opt('Tên của bạn trên web (Bun hoặc Nhím).'),
+        mon: opt('Môn học, ví dụ "Sinh học tế bào". Bỏ trống để Claude tự chọn hoặc tạo môn.'),
+        so_luong: opt('Số mục, ví dụ "10 thẻ, 8 trắc nghiệm, 6 điền chỗ trống". Bỏ trống = tùy nội dung.'),
+        muc_do: opt('Dễ / trung bình / khó / trộn. Bỏ trống = trộn.'),
+      },
+    }, (a) => msg(`Hãy tạo bộ ôn tập ${who(a.nguoi_hoc)} từ ảnh hoặc văn bản tôi gửi kèm.
+- Môn: ${a.mon || 'tự chọn môn phù hợp trong list_subjects; nếu chưa có thì tạo ngành/môn mới'}.
+- Số lượng: ${a.so_luong || 'tùy độ dài nội dung, khoảng 1 mục cho mỗi ý quan trọng'}; trộn flashcard, trắc nghiệm (mcq) và điền chỗ trống (fill).
+- Mức độ: ${a.muc_do || 'trộn cả 3 mức'}.
+Làm theo hướng dẫn của connector: list_subjects → (create_subject nếu cần) → add_items một lần, ghi note là tên bài/trang, kèm source_text là phần chữ đọc được.
+Sau đó báo tôi: số mục đã thêm theo từng loại, các chủ đề, mã lô và vài câu tiêu biểu. Nếu ảnh có chỗ không đọc được thì nói rõ.`));
+
+    server.registerPrompt('on_diem_yeu', {
+      title: 'Tạo thêm câu cho phần hay sai',
+      description: 'Xem kết quả làm bài, tìm chủ đề và câu hay sai rồi tạo thêm câu luyện đúng chỗ yếu.',
+      argsSchema: { nguoi_hoc: opt('Tên của bạn trên web.'), mon: opt('Chỉ xét một môn (bỏ trống = mọi môn).') },
+    }, (a) => msg(`Gọi get_stats ${who(a.nguoi_hoc)}${a.mon ? `, chỉ môn "${a.mon}" (tìm subject_id bằng list_subjects)` : ''}.
+Tóm tắt ngắn: 3 chủ đề yếu nhất (tỉ lệ đúng) và các câu hay sai. Rồi tạo 10–15 mục mới (add_items) tập trung vào đúng các ý đó — cách hỏi khác với câu cũ, ưu tiên điền chỗ trống và flashcard giải thích chỗ hay nhầm. Ghi note "Ôn điểm yếu …".`));
+
+    server.registerPrompt('sua_lo_vua_tao', {
+      title: 'Sửa lô câu hỏi vừa tạo',
+      description: 'Xem lô AI mới nhất và sửa theo yêu cầu (dễ hơn, khó hơn, bỏ câu sai, thêm câu).',
+      argsSchema: { nguoi_hoc: opt('Tên của bạn trên web.'), yeu_cau: opt('Muốn sửa thế nào, ví dụ "câu khó hơn, bỏ câu #240".') },
+    }, (a) => msg(`Gọi list_batches ${who(a.nguoi_hoc)} với limit 1 để xem lô mới nhất. Yêu cầu sửa: ${a.yeu_cau || 'kiểm tra lại đáp án, sửa câu mơ hồ hoặc sai'}.
+Sửa tại chỗ bằng update_items; câu cần đổi loại (mcq ↔ fill) hoặc bỏ hẳn thì delete_items rồi add_items mới. Báo lại những gì đã đổi theo id.`));
+
     return server;
   }
 

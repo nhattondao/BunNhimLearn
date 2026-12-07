@@ -34,7 +34,7 @@ Thay đổi schema: thêm câu lệnh idempotent (`ALTER TABLE … ADD COLUMN IF
 ## Connector Claude (MCP) — `server/mcp.js`
 
 - Streamable HTTP, không giữ phiên (mỗi POST một `McpServer` mới), `POST /mcp` hoặc `/mcp/<khóa>`; khóa cũng nhận qua `Authorization: Bearer` hoặc `x-api-key`. Khóa → email trong `MCP_KEYS` → người học. Giới hạn 60 lần gọi công cụ/giờ mỗi khóa.
-- Công cụ: `list_learners`, `list_subjects`, `create_subject`, `add_items`, `update_items`, `delete_items`, `list_items`, `list_batches`, `get_stats`. Hướng dẫn cho Claude nằm ở `INSTRUCTIONS`.
+- Công cụ: `list_learners`, `list_subjects`, `create_subject`, `add_items`, `update_items`, `delete_items`, `list_items`, `list_batches`, `get_stats`. Hướng dẫn cho Claude nằm ở `INSTRUCTIONS`. Mẫu lời nhắn (MCP prompts, chọn ở nút "+" trên claude.ai): `tao_bo_on_tap`, `on_diem_yeu`, `sua_lo_vua_tao`.
 - Hai người dùng chung **một tài khoản Claude**: tham số `for_user` (tên hoặc email) chọn ai nhận lô; không có thì là chủ khóa. `created_by` vẫn lưu nhưng giao diện **không hiện người tạo** (chỉ hiện nhãn "AI").
 - Qua connector chỉ sửa/xóa được mục `origin = 'ai'`. Mục lỗi được trả lại kèm lý do, mục đúng vẫn lưu (khuôn zod chỉ ràng buộc kiểu; giới hạn chi tiết do `validate.js` kiểm tra).
 - Trên claude.ai: Settings → Connectors → thêm custom connector với URL `https://bunnhimlearn-production.up.railway.app/mcp/<khóa>`.
