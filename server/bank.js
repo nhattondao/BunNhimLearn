@@ -2,7 +2,7 @@
 // mục "AI mới tạo" của từng tài khoản và lịch sử thay đổi. Mọi thay đổi đi qua content.js.
 const content = require('./content');
 const { pool } = require('./db');
-const { intIn, text } = require('./validate');
+const { intIn, text, DEFAULT_PART } = require('./validate');
 
 const idOf = (v) => intIn(v, 1, 2 ** 31 - 1);
 const idList = (v) => (Array.isArray(v) ? v.map(idOf) : []);
@@ -38,13 +38,32 @@ module.exports = function bank(app, { wrap, bad, requireAuth, requireAdmin }) {
     }
   }));
 
+  // Đổi tên (hoặc gộp) một phần bài của môn: {from, to} — mọi câu hỏi/thẻ của phần from chuyển sang phần to.
+  app.put('/api/subjects/:id/part', requireAdmin, wrap(async (req, res) => {
+    const id = idOf(req.params.id);
+    const b = req.body || {};
+    const from = text(b.from, 80), to = text(b.to, 80).replace(/\s+/g, ' ');
+    if (!id || !from) return bad(res, 'Thiếu môn hoặc tên phần cần đổi.');
+    if (to.length < 1) return bad(res, 'Tên phần mới cần 1–80 ký tự.');
+    const n = await content.tx(async (c) => {
+      let k = 0;
+      for (const t of ['questions', 'flashcards']) {
+        k += (await c.query(
+          `UPDATE ${t} SET part=$3, updated_at=now() WHERE subject_id=$1 AND lower(COALESCE(part, '${DEFAULT_PART}'))=lower($2) AND deleted_at IS NULL`,
+          [id, from, to])).rowCount;
+      }
+      return k;
+    });
+    res.json({ updated: n });
+  }));
+
   // ---------- ngân hàng ----------
-  // Lọc: type (question|flashcard), subject_id, topic, origin, q, mine=1 (chỉ của mình), batch_id, limit.
+  // Lọc: type (question|flashcard), subject_id, part, topic, origin, q, mine=1 (chỉ của mình), batch_id, limit.
   app.get('/api/bank', requireAuth, wrap(async (req, res) => {
     const q = req.query;
     const items = await content.listItems({
       type: ['question', 'flashcard'].includes(q.type) ? q.type : undefined,
-      subject_id: idOf(q.subject_id), topic: text(q.topic, 80) || undefined,
+      subject_id: idOf(q.subject_id), part: text(q.part, 80) || undefined, topic: text(q.topic, 80) || undefined,
       origin: ['seed', 'manual', 'import', 'ai'].includes(q.origin) ? q.origin : undefined,
       owner_id: q.mine === '1' ? req.user.id : idOf(q.owner),
       batch_id: idOf(q.batch_id), q: text(q.q, 100) || undefined,
@@ -57,7 +76,7 @@ module.exports = function bank(app, { wrap, bad, requireAuth, requireAdmin }) {
   for (const [path, origin] of [['/api/bank/items', 'manual'], ['/api/bank/import', 'import']]) {
     app.post(path, requireAdmin, wrap(async (req, res) => {
       const b = req.body || {};
-      const out = await content.addItems({ ownerId: req.user.id, subjectId: idOf(b.subject_id), items: b.items, via: 'web', origin });
+      const out = await content.addItems({ ownerId: req.user.id, subjectId: idOf(b.subject_id), part: text(b.part, 80) || null, items: b.items, via: 'web', origin });
       res.json(out);
     }));
   }

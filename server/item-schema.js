@@ -10,6 +10,8 @@ const topic = z.string()
 // Một mục; trường dùng tùy theo type (server kiểm tra lại và báo lỗi từng mục).
 const Item = z.object({
   type: z.enum(['mcq', 'fill', 'flashcard']).describe('mcq = trắc nghiệm 4 đáp án; fill = điền chỗ trống; flashcard = thẻ ghi nhớ.'),
+  part: z.string().optional()
+    .describe('Phần bài (≤80 ký tự) trong môn, nằm trên chủ đề — ví dụ môn Tiếng Anh có phần "12 thì", "Từ vựng", "Câu bị động". Bỏ trống = phần mặc định của lô (tham số part của add_items) hoặc "Chung".'),
   topic,
   level: level.optional().describe('Bắt buộc với mcq và fill; tùy chọn với flashcard.'),
   q: z.string().optional()

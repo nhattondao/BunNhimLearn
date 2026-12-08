@@ -8,7 +8,7 @@ const cors = require('cors');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
 const { pool, migrate } = require('./db');
-const { cleanName, validateReport, intIn, text } = require('./validate');
+const { cleanName, validateReport, intIn, text, TENSE_PART, DEFAULT_PART } = require('./validate');
 const content = require('./content');
 
 const PORT = process.env.PORT || 3000;
@@ -143,18 +143,21 @@ app.get('/api/questions/stats', wrap(async (req, res) => {
   res.json({ stats: rows });
 }));
 
-// Phạm vi môn/chủ đề cho đề và flashcard. Không chọn môn = môn Tiếng Anh (12 thì) như trước.
+// Phạm vi môn/phần/chủ đề cho đề và flashcard. Không chọn môn = môn Tiếng Anh, phần 12 thì (như bản cũ).
 // batch_id: chỉ các mục của một lô AI (mục "AI mới tạo"), bỏ qua môn/chủ đề.
 async function scopeOf(src) {
   const batch_id = intIn(src.batch_id, 1, 2 ** 31 - 1);
-  const subject_id = intIn(src.subject_id, 1, 2 ** 31 - 1) || await content.englishSubjectId();
+  const given = intIn(src.subject_id, 1, 2 ** 31 - 1);
+  const subject_id = given || await content.englishSubjectId();
+  const part = (text(src.part, 80).replace(/\s+/g, ' ') || (given ? '' : TENSE_PART)).toLowerCase() || null;
   let topics = Array.isArray(src.topics) ? src.topics : src.topic ? [src.topic] : [];
   topics = topics.map((t) => text(t, 80).toLowerCase()).filter(Boolean).slice(0, 50);
-  return { subject_id, topics, batch_id };
+  return { subject_id, part, topics, batch_id };
 }
 const SCOPE_SQL = `(CASE WHEN $3::int IS NOT NULL THEN batch_id = $3
-  ELSE subject_id = $1 AND (cardinality($2::text[]) = 0 OR lower(topic) = ANY($2::text[])) END)`;
-const scopeArgs = (sc) => [sc.subject_id, sc.topics, sc.batch_id];
+  ELSE subject_id = $1 AND ($4::text IS NULL OR lower(COALESCE(part, '${DEFAULT_PART}')) = $4)
+       AND (cardinality($2::text[]) = 0 OR lower(topic) = ANY($2::text[])) END)`;
+const scopeArgs = (sc) => [sc.subject_id, sc.topics, sc.batch_id, sc.part];
 
 const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -189,7 +192,7 @@ app.post('/api/tests', optionalAuth, wrap(async (req, res) => {
 
   const sc = await scopeOf(b);
   const { rows: all } = await pool.query(
-    `SELECT id, kind, level, tense, subject_id, topic, data FROM questions
+    `SELECT id, kind, level, tense, subject_id, part, topic, data FROM questions
      WHERE active AND deleted_at IS NULL AND ${SCOPE_SQL}`, scopeArgs(sc));
   const bank = (kind, lv) => all.filter((q) => q.kind === kind && (!lv || q.level === lv));
 
@@ -237,14 +240,15 @@ app.post('/api/attempts', requireAuth, wrap(async (req, res) => {
   const subs = [...new Set(rows.map((r) => r.subject_id))];
   const subject_id = intIn(b.subject_id, 1, 2 ** 31 - 1) || (subs.length === 1 ? subs[0] : null);
   const topic = text(b.topic, 80) || null;
+  const part = text(b.part, 80) || null;
   const total = ids.length;
   const pct = Math.round((score / total) * 100);
   const duration = Math.max(0, Math.min(6 * 3600, Math.round(Number(b.duration) || 0)));
   const attempt = await content.tx(async (c) => {
     const { rows: ins } = await c.query(
-      `INSERT INTO attempts (user_id, mode, level, score, total, pct, duration, by_tense, by_topic, question_ids, subject_id, topic)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
-      [req.user.id, mode, level, score, total, pct, duration, byTense, byTopic, ids, subject_id, topic]);
+      `INSERT INTO attempts (user_id, mode, level, score, total, pct, duration, by_tense, by_topic, question_ids, subject_id, topic, part)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
+      [req.user.id, mode, level, score, total, pct, duration, byTense, byTopic, ids, subject_id, topic, part]);
     for (let i = 0; i < items.length; i++) {
       // answer: chỉ số đáp án đã chọn (trắc nghiệm) hoặc mảng chữ đã điền; giới hạn kích thước để không lưu rác.
       let answer = items[i].answer === undefined ? null : items[i].answer;
@@ -259,7 +263,7 @@ app.post('/api/attempts', requireAuth, wrap(async (req, res) => {
 
 const attemptOut = (a) => ({
   id: a.id, mode: a.mode, level: a.level, score: a.score, total: a.total, pct: a.pct,
-  duration: a.duration, byTense: a.by_tense, byTopic: a.by_topic, subjectId: a.subject_id, topic: a.topic,
+  duration: a.duration, byTense: a.by_tense, byTopic: a.by_topic, subjectId: a.subject_id, part: a.part, topic: a.topic,
   at: new Date(a.created_at).getTime(),
 });
 
@@ -333,7 +337,7 @@ app.get('/api/me/attempts/:id', requireAuth, wrap(async (req, res) => {
 app.get('/api/flashcards', wrap(async (req, res) => {
   const sc = await scopeOf(req.query);
   const { rows } = await pool.query(
-    `SELECT id, code, tense, subject_id, topic, kind, level, front, back FROM flashcards
+    `SELECT id, code, tense, subject_id, part, topic, kind, level, front, back FROM flashcards
      WHERE active AND deleted_at IS NULL AND ${SCOPE_SQL}
      ORDER BY sort, id`, scopeArgs(sc)
   );

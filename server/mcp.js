@@ -17,7 +17,8 @@ const CALLS_PER_HOUR = 60;
 const INSTRUCTIONS = `Connector của BunNhimLearn — web ôn tập của hai người học. Người học gửi ảnh hoặc đoạn văn bản cần ôn; bạn tạo câu hỏi và flashcard rồi lưu thẳng vào web (lưu là dùng được ngay, không có bản nháp).
 
 Quy trình:
-1. Gọi list_subjects để xem ngành → môn → chủ đề đã có. Chọn đúng môn; chưa có thì create_subject (ngành trước, rồi môn bên trong ngành). Dùng lại tên chủ đề đã có khi cùng nội dung.
+1. Gọi list_subjects để xem ngành → môn → phần → chủ đề đã có. Chọn đúng môn; chưa có thì create_subject (ngành trước, rồi môn bên trong ngành).
+   Mỗi môn chia thành nhiều phần bài (part), mỗi phần nhiều chủ đề (topic). Ví dụ môn Tiếng Anh: phần "12 thì" (12 chủ đề là 12 thì), phần "Từ vựng" (chủ đề "Unit 1 – Family"…), phần "Câu bị động"… Dùng lại đúng tên phần/chủ đề đã có khi cùng nội dung; nội dung mới thì đặt tên phần ngắn, rõ. Phần "12 thì" chỉ dành cho bài về các thì.
 2. Đọc kỹ nội dung, chỉ hỏi điều có trong nội dung (không bịa số liệu). Nếu ảnh mờ hoặc thiếu chữ, nói rõ phần không đọc được.
 3. Gọi add_items một lần cho cả bộ (tối đa 200 mục). Nên trộn: flashcard cho khái niệm/định nghĩa, mcq cho phân biệt, fill cho từ khóa/số liệu quan trọng. Mỗi câu có level 1–3 và explain ngắn.
    - mcq: 4 phương án cùng kiểu, độ dài tương đương, chỉ một đáp án đúng; tránh "tất cả đều đúng".
@@ -118,9 +119,12 @@ module.exports = function mcp(app, { pool }) {
 
     tool('list_subjects', {
       title: 'Xem ngành, môn, chủ đề',
-      description: 'Cây ngành → môn (có id) kèm số câu hỏi, số thẻ và các chủ đề đã có trong mỗi môn. Gọi trước khi thêm câu hỏi.',
+      description: 'Cây ngành → môn (có id) → phần bài → chủ đề, kèm số câu hỏi và số thẻ. Gọi trước khi thêm câu hỏi.',
       annotations: { readOnlyHint: true },
-    }, async () => ({ tree: await content.subjectTree() }));
+    }, async () => ({
+      tree: (await content.subjectTree()).map((n) => ({ ...n, subjects: n.subjects.map(({ topics, ...s }) => ({
+        ...s, parts: s.parts.map((p) => ({ ...p, topics: p.topics.map(({ part, ...t }) => t) })) })) })),
+    }));
 
     tool('create_subject', {
       title: 'Tạo ngành hoặc môn',
@@ -134,6 +138,7 @@ module.exports = function mcp(app, { pool }) {
         + 'Trả về id từng mục đã thêm và lỗi của mục không hợp lệ (mục lỗi không được lưu — sửa rồi gửi lại riêng chúng).',
       inputSchema: {
         subject_id: id.describe('id môn (không phải ngành) lấy từ list_subjects.'),
+        part: z.string().max(80).optional().describe('Phần bài mặc định cho mọi mục của lô (mục có part riêng thì dùng part của mục). Bỏ trống = "Chung".'),
         items: z.array(Item).min(1).max(200),
         for_user: forUser,
         note: z.string().max(200).optional().describe('Tên lô ngắn, vd. "Chương 3 – Hô hấp tế bào (ảnh trang 45–46)".'),
@@ -141,7 +146,7 @@ module.exports = function mcp(app, { pool }) {
       },
     }, async (a) => {
       const u = await owner(a.for_user);
-      const out = await content.addItems({ ownerId: u.id, subjectId: a.subject_id, items: a.items, via: 'mcp', origin: 'ai',
+      const out = await content.addItems({ ownerId: u.id, subjectId: a.subject_id, part: a.part || null, items: a.items, via: 'mcp', origin: 'ai',
         note: a.note || null, source: a.source_text || null });
       return { ...out, owner: u.name || u.email, added: out.created.length, failed: out.errors.length };
     });
@@ -165,7 +170,7 @@ module.exports = function mcp(app, { pool }) {
       description: 'Đọc ngân hàng theo bộ lọc (mới nhất trước). Dùng để tìm id trước khi sửa/xóa, hoặc xem đã có gì để tránh tạo trùng.',
       inputSchema: {
         type: z.enum(['question', 'flashcard']).optional(),
-        subject_id: id.optional(), topic: z.string().max(80).optional(), batch_id: id.optional(),
+        subject_id: id.optional(), part: z.string().max(80).optional(), topic: z.string().max(80).optional(), batch_id: id.optional(),
         origin: z.enum(['seed', 'manual', 'import', 'ai']).optional(),
         search: z.string().max(100).optional().describe('Tìm theo chữ trong câu hỏi/thẻ.'),
         mine_only: z.boolean().optional().describe('Chỉ mục của for_user (hoặc chủ khóa).'), for_user: forUser,
@@ -174,7 +179,7 @@ module.exports = function mcp(app, { pool }) {
       annotations: { readOnlyHint: true },
     }, async (a) => {
       const u = a.mine_only ? await owner(a.for_user) : null;
-      const items = await content.listItems({ type: a.type, subject_id: a.subject_id, topic: a.topic, batch_id: a.batch_id,
+      const items = await content.listItems({ type: a.type, subject_id: a.subject_id, part: a.part, topic: a.topic, batch_id: a.batch_id,
         origin: a.origin, q: a.search, owner_id: u ? u.id : undefined, includeInactive: true, limit: a.limit || 50 });
       return { count: items.length, items: items.map(({ created_by, ...it }) => it) };
     });
@@ -210,11 +215,13 @@ module.exports = function mcp(app, { pool }) {
       argsSchema: {
         nguoi_hoc: opt('Tên của bạn trên web (Bun hoặc Nhím).'),
         mon: opt('Môn học, ví dụ "Sinh học tế bào". Bỏ trống để Claude tự chọn hoặc tạo môn.'),
+        phan: opt('Phần bài trong môn, ví dụ "Từ vựng" hay "Chương 3". Bỏ trống để Claude tự đặt.'),
         so_luong: opt('Số mục, ví dụ "10 thẻ, 8 trắc nghiệm, 6 điền chỗ trống". Bỏ trống = tùy nội dung.'),
         muc_do: opt('Dễ / trung bình / khó / trộn. Bỏ trống = trộn.'),
       },
     }, (a) => msg(`Hãy tạo bộ ôn tập ${who(a.nguoi_hoc)} từ ảnh hoặc văn bản tôi gửi kèm.
 - Môn: ${a.mon || 'tự chọn môn phù hợp trong list_subjects; nếu chưa có thì tạo ngành/môn mới'}.
+- Phần bài: ${a.phan ? `"${a.phan}"` : 'dùng phần đã có nếu hợp, không thì đặt tên phần mới ngắn gọn'} (truyền part trong add_items).
 - Số lượng: ${a.so_luong || 'tùy độ dài nội dung, khoảng 1 mục cho mỗi ý quan trọng'}; trộn flashcard, trắc nghiệm (mcq) và điền chỗ trống (fill).
 - Mức độ: ${a.muc_do || 'trộn cả 3 mức'}.
 Làm theo hướng dẫn của connector: list_subjects → (create_subject nếu cần) → add_items một lần, ghi note là tên bài/trang, kèm source_text là phần chữ đọc được.
@@ -225,7 +232,7 @@ Sau đó báo tôi: số mục đã thêm theo từng loại, các chủ đề, 
       description: 'Xem kết quả làm bài, tìm chủ đề và câu hay sai rồi tạo thêm câu luyện đúng chỗ yếu.',
       argsSchema: { nguoi_hoc: opt('Tên của bạn trên web.'), mon: opt('Chỉ xét một môn (bỏ trống = mọi môn).') },
     }, (a) => msg(`Gọi get_stats ${who(a.nguoi_hoc)}${a.mon ? `, chỉ môn "${a.mon}" (tìm subject_id bằng list_subjects)` : ''}.
-Tóm tắt ngắn: 3 chủ đề yếu nhất (tỉ lệ đúng) và các câu hay sai. Rồi tạo 10–15 mục mới (add_items) tập trung vào đúng các ý đó — cách hỏi khác với câu cũ, ưu tiên điền chỗ trống và flashcard giải thích chỗ hay nhầm. Ghi note "Ôn điểm yếu …".`));
+Tóm tắt ngắn: 3 chủ đề yếu nhất (kèm phần bài, tỉ lệ đúng) và các câu hay sai. Rồi tạo 10–15 mục mới (add_items, giữ đúng phần và chủ đề của chỗ yếu) tập trung vào đúng các ý đó — cách hỏi khác với câu cũ, ưu tiên điền chỗ trống và flashcard giải thích chỗ hay nhầm. Ghi note "Ôn điểm yếu …".`));
 
     server.registerPrompt('sua_lo_vua_tao', {
       title: 'Sửa lô câu hỏi vừa tạo',

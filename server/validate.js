@@ -1,5 +1,8 @@
 // Kiểm tra dữ liệu câu hỏi trước khi lưu.
 const TENSES = ['ps', 'pc', 'pp', 'ppc', 'pas', 'pac', 'pap', 'papc', 'fs', 'fc', 'fp', 'fpc'];
+// Phần bài (cấp giữa môn và chủ đề): bộ 12 thì nằm ở phần "12 thì", mục không ghi phần vào phần "Chung".
+const TENSE_PART = '12 thì';
+const DEFAULT_PART = 'Chung';
 
 const str = (v, min, max) => typeof v === 'string' && v.trim().length >= min && v.trim().length <= max;
 const strList = (arr, min, max) =>
@@ -8,7 +11,7 @@ const strList = (arr, min, max) =>
 const intIn = (v, lo, hi) => { const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : null; };
 const text = (v, max) => (typeof v === 'string' ? v.replace(/\r\n/g, '\n').trim().slice(0, max) : '');
 
-// Phân loại chung cho câu hỏi và thẻ: môn (subject_id) + chủ đề (topic); bộ 12 thì cũ dùng tense.
+// Phân loại chung cho câu hỏi và thẻ: môn (subject_id) + phần (part) + chủ đề (topic); bộ 12 thì cũ dùng tense.
 // Có tense mà thiếu môn/chủ đề thì lớp nội dung (content.js) tự gán môn Tiếng Anh và tên thì.
 function classify(b) {
   const tense = b.tense === '' || b.tense == null ? null : b.tense;
@@ -17,7 +20,8 @@ function classify(b) {
   if (b.subject_id !== '' && b.subject_id != null && !subject_id) return { error: 'Mã môn học không hợp lệ.' };
   const topic = text(b.topic, 80) || null;
   if (!tense && !(subject_id && topic)) return { error: 'Cần chọn môn học và ghi chủ đề.' };
-  return { value: { subject_id, topic, tense } };
+  const part = text(b.part, 80).replace(/\s+/g, ' ') || (tense ? TENSE_PART : DEFAULT_PART);
+  return { value: { subject_id, part, topic, tense } };
 }
 
 // Chỗ trống ___ : mỗi chỗ một danh sách đáp án được chấp nhận (dạng v chia động từ và b điền chỗ trống).
@@ -147,4 +151,4 @@ function validateReport(b = {}, { admin } = {}) {
   return { value: v };
 }
 
-module.exports = { TENSES, MODES, CARD_KINDS, intIn, text, cleanName, validateQuestion, validateCard, validateAttempt, validateUser, validateReport };
+module.exports = { TENSES, TENSE_PART, DEFAULT_PART, MODES, CARD_KINDS, intIn, text, cleanName, validateQuestion, validateCard, validateAttempt, validateUser, validateReport };

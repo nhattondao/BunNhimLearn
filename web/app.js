@@ -134,37 +134,70 @@ async function loadMine() { if (!me) { myAtt = []; return; } try { myAtt = (awai
 function tenseStats(list) { const st = {}; for (const r of list) for (const k in r.byTense) { if (!TM[k]) continue; st[k] = st[k] || [0, 0]; st[k][0] += r.byTense[k][0]; st[k][1] += r.byTense[k][1]; } return st; }
 
 /* ===== ngành / môn / chủ đề đang học ===== */
-// sc.s = môn (null = Tiếng Anh như trước), sc.t = chủ đề ('' = mọi chủ đề), sc.b = lô AI {id, note} đang ôn (bỏ qua môn/chủ đề).
+// sc.s = môn (null = Tiếng Anh như trước), sc.p = phần bài ('' = mọi phần, null = chưa chọn → phần mặc định),
+// sc.t = chủ đề ('' = mọi chủ đề), sc.b = lô AI {id, note} đang ôn (bỏ qua môn/phần/chủ đề).
+const TENSE_PART = '12 thì', DEFAULT_PART = 'Chung';
 let SUBJ = { tree: [], english_id: null };
-const sc = Object.assign({ s: null, t: '', b: null }, LS.get('bn_scope', {}));
+const sc = Object.assign({ s: null, p: null, t: '', b: null }, LS.get('bn_scope', {}));
 const saveScope = () => LS.set('bn_scope', sc);
 const subList = () => SUBJ.tree.flatMap((n) => n.subjects.map((s) => ({ ...s, branch: n.name })));
 const subOf = (id) => subList().find((s) => s.id === id) || null;
 const curSubj = () => sc.s || SUBJ.english_id;
-const isEn = () => !sc.b && (!sc.s || sc.s === SUBJ.english_id);
+const eqi = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+// Bản đồ 12 thì và lý thuyết thì chỉ hiện ở phần "12 thì" của môn Tiếng Anh.
+const isEn = () => !sc.b && (!sc.s || sc.s === SUBJ.english_id) && (sc.p == null || sc.p === TENSE_PART);
+const partsOf = (id) => { const s = subOf(id); return s && s.parts ? s.parts : []; };
+// Môn có chia phần thật (không chỉ một phần "Chung") thì mới hiện ô chọn phần.
+const hasParts = (id) => { const ps = partsOf(id); return ps.length > 1 || (ps.length === 1 && ps[0].name !== DEFAULT_PART); };
+// Giữ phần đang chọn nếu còn; không thì: môn một phần → phần đó, Tiếng Anh → 12 thì, còn lại → mọi phần.
+function fixPart() {
+  if (sc.b || !SUBJ.tree.length) return;
+  const ps = partsOf(curSubj());
+  if (sc.p && ps.some((x) => eqi(x.name, sc.p))) { sc.p = ps.find((x) => eqi(x.name, sc.p)).name; return; }
+  if (sc.p === '' && ps.length > 1) return;
+  sc.p = ps.length === 1 ? ps[0].name : curSubj() === SUBJ.english_id && ps.some((x) => x.name === TENSE_PART) ? TENSE_PART : '';
+}
+// Phần chứa một chủ đề của môn (để nhảy tới chủ đề từ bảng xếp hạng).
+// "Phần › chủ đề" để hiển thị; phần mặc định "Chung" thì chỉ ghi chủ đề.
+const ptl = (part, topic) => [part !== DEFAULT_PART && part, topic].filter(Boolean).join(' › ');
+const partOfTopic = (sid, t) => { const x = (subOf(sid)?.topics || []).find((y) => eqi(y.name, t)); return x ? x.part : null; };
 const subjName = (id) => { const s = subOf(id); return s ? s.name : id === SUBJ.english_id || !id ? 'Tiếng Anh' : 'Môn #' + id; };
 const subjOpts = (sel) => SUBJ.tree.filter((n) => n.subjects.length).map((n) => `<optgroup label="${esc(n.name)}">${n.subjects.map((s) => `<option value="${s.id}" ${s.id === sel ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</optgroup>`).join('');
-const scopeLabel = () => (sc.b ? `lô AI “${sc.b.note}”` : subjName(curSubj()) + ' · ' + (sc.t || 'mọi chủ đề'));
-// withTopic=false cho flashcard: tải cả môn rồi lọc chủ đề ở trình duyệt.
-const scopeQS = (withTopic) => { const p = new URLSearchParams(); if (sc.b) p.set('batch_id', sc.b.id); else { if (sc.s) p.set('subject_id', sc.s); if (withTopic && sc.t) p.set('topic', sc.t); } return p.toString(); };
+const scopeLabel = () => (sc.b ? `lô AI “${sc.b.note}”` : subjName(curSubj()) + (hasParts(curSubj()) ? ' · ' + (sc.p || 'mọi phần') : '') + ' · ' + (sc.t || 'mọi chủ đề'));
+// withTopic=false cho flashcard: tải cả phần rồi lọc chủ đề ở trình duyệt.
+const scopeQS = (withTopic) => {
+  const p = new URLSearchParams();
+  if (sc.b) p.set('batch_id', sc.b.id);
+  else { if (curSubj()) p.set('subject_id', curSubj()); if (sc.p) p.set('part', sc.p); if (withTopic && sc.t) p.set('topic', sc.t); }
+  return p.toString();
+};
 async function loadSubjects() {
   try { SUBJ = await api('/subjects'); } catch { return; }
-  if (sc.s && !subOf(sc.s)) { sc.s = null; sc.t = ''; saveScope(); }
+  if (sc.s && !subOf(sc.s)) { sc.s = null; sc.p = null; sc.t = ''; }
+  fixPart(); saveScope();
 }
+let scTopics = [];
 function renderScope() {
   // Ẩn khi đang làm dở một bài để không đổi môn giữa chừng.
   const show = (view === 'flashcard' || (view === 'lam-bai' && !(run && !run.done))) && SUBJ.tree.length > 0;
   $('#scopeBand').hidden = !show; if (!show) return;
   if (sc.b) { $('#scopeBar').innerHTML = `<div class="lot">Đang ôn lô AI: ${esc(sc.b.note)} <button class="btn" type="button" data-unlot>Thoát lô, chọn môn</button></div>`; return; }
-  const s = subOf(curSubj()), topics = s ? s.topics : [];
+  const s = subOf(curSubj()), ps = partsOf(curSubj()), pc = sc.p ? ps.find((x) => eqi(x.name, sc.p)) : null;
+  const n = (x) => `${x.questions} câu, ${x.flashcards} thẻ`;
+  scTopics = pc ? pc.topics : s ? s.topics : [];
+  const many = !pc && hasParts(curSubj()); // mọi phần: ghi tên phần trước chủ đề
   $('#scopeBar').innerHTML = `<label>Môn <select id="scS">${subjOpts(curSubj())}</select></label>
-   <label>Chủ đề <select id="scT"><option value="">Mọi chủ đề${s ? ` · ${s.questions} câu, ${s.flashcards} thẻ` : ''}</option>${topics.map((t) => `<option value="${esc(t.name)}" ${t.name.toLowerCase() === sc.t.toLowerCase() ? 'selected' : ''}>${esc(t.name)} · ${t.questions} câu, ${t.flashcards} thẻ</option>`).join('')}</select></label>`;
+   ${hasParts(curSubj()) ? `<label>Phần <select id="scP">${ps.length > 1 ? `<option value="">Mọi phần${s ? ' · ' + n(s) : ''}</option>` : ''}${ps.map((x) => `<option value="${esc(x.name)}" ${pc === x ? 'selected' : ''}>${esc(x.name)} · ${n(x)}</option>`).join('')}</select></label>` : ''}
+   <label>Chủ đề <select id="scT"><option value="">Mọi chủ đề${pc ? ' · ' + n(pc) : s ? ' · ' + n(s) : ''}</option>${scTopics.map((t, i) => `<option value="${i}" ${eqi(t.name, sc.t) ? 'selected' : ''}>${many ? esc(t.part) + ' › ' : ''}${esc(t.name)} · ${n(t)}</option>`).join('')}</select></label>`;
 }
 $('#scopeBar').addEventListener('change', (e) => {
-  if (e.target.id === 'scS') { sc.s = +e.target.value || null; sc.t = ''; } else if (e.target.id === 'scT') sc.t = e.target.value; else return;
+  if (e.target.id === 'scS') { sc.s = +e.target.value || null; sc.p = null; sc.t = ''; fixPart(); }
+  else if (e.target.id === 'scP') { sc.p = e.target.value; sc.t = ''; }
+  else if (e.target.id === 'scT') { const t = scTopics[+e.target.value]; sc.t = t && e.target.value !== '' ? t.name : ''; if (t && sc.t && !sc.p) sc.p = t.part; }
+  else return;
   scopeChanged();
 });
-$('#scopeBar').addEventListener('click', (e) => { if (e.target.closest('[data-unlot]')) { sc.b = null; scopeChanged(); } });
+$('#scopeBar').addEventListener('click', (e) => { if (e.target.closest('[data-unlot]')) { sc.b = null; fixPart(); scopeChanged(); } });
 function scopeChanged() {
   saveScope(); renderScope(); fl.i = 0; fl.lv = 0; run = view === 'lam-bai' ? null : run;
   loadCards(); loadStats(); renderGrid();
@@ -219,7 +252,7 @@ function toCard(c) {
     front: c.kind === 'cloze' ? gapify(rich(c.front)) : rich(c.front),
     back: `${base.topic ? `<h4>${esc(base.topic)}</h4>` : ''}${lines.map((l) => `<p>${rich(l)}</p>`).join('')}` };
 }
-let CARDS = !sc.s && !sc.b ? localCards().map(toCard) : [];
+let CARDS = !sc.s && isEn() ? localCards().map(toCard) : [];
 async function loadCards() {
   const q = scopeQS(false);
   try { CARDS = (await api('/flashcards' + (q ? '?' + q : ''))).cards.map(toCard); }
@@ -255,7 +288,7 @@ function renderSide(c) {
   const tid = c && c.t ? c.t : isEn() ? (T.find((x) => x.vi === sc.t) || T[0]).id : null;
   if (tid && isEn()) return renderRef(tid);
   const by = {}; CARDS.forEach((x) => { const k = x.topic || 'Khác'; by[k] = by[k] || [0, 0]; by[k][1]++; if (known.has(x.id)) by[k][0]++; });
-  $('#flRef').innerHTML = `<h3>${esc(sc.b ? sc.b.note : subjName(curSubj()))}</h3><p class="en">${CARDS.length} thẻ${sc.b ? '' : ' · bấm một chủ đề để chỉ ôn chủ đề đó'}</p>
+  $('#flRef').innerHTML = `<h3>${esc(sc.b ? sc.b.note : subjName(curSubj()) + (sc.p && hasParts(curSubj()) ? ' · ' + sc.p : ''))}</h3><p class="en">${CARDS.length} thẻ${sc.b ? '' : ' · bấm một chủ đề để chỉ ôn chủ đề đó'}</p>
    <ul class="weak" style="padding-left:20px">${Object.entries(by).map(([k, v]) => `<li>${sc.b ? esc(k) : `<a href="#flashcard" data-topic="${esc(k)}"${k.toLowerCase() === sc.t.toLowerCase() ? ' aria-current="true"' : ''}>${esc(k)}</a>`} — đã thuộc ${v[0]}/${v[1]}</li>`).join('') || '<li class="muted">Chưa có thẻ.</li>'}</ul>
    ${sc.t && !sc.b ? '<button class="btn" type="button" data-topic="">Ôn mọi chủ đề</button>' : ''}`;
 }
@@ -333,11 +366,11 @@ async function start() {
   if (busy) return; busy = true; renderSetup();
   const s = setup;
   const body = { mode: s.m, level: s.m === 'mix' ? 0 : s.l, n: s.n, avoid: me ? undefined : guestSeen };
-  if (sc.b) body.batch_id = sc.b.id; else { body.subject_id = curSubj() || undefined; body.topic = sc.t || undefined; }
+  if (sc.b) body.batch_id = sc.b.id; else { body.subject_id = curSubj() || undefined; body.part = sc.p || undefined; body.topic = sc.t || undefined; }
   try {
     const j = await api('/tests', { method: 'POST', body });
     if (!me) { guestSeen = [...guestSeen.filter((id) => !j.items.some((q) => q.id === id)), ...j.items.map((q) => q.id)].slice(-1000); LS.set('bn_guest_seen', guestSeen); }
-    run = { m: s.m, l: body.level, items: j.items.map(toItem), i: 0, res: [], t0: Date.now(), done: false, subject_id: sc.b ? null : curSubj(), topic: sc.b ? null : sc.t || null, label: scopeLabel() };
+    run = { m: s.m, l: body.level, items: j.items.map(toItem), i: 0, res: [], t0: Date.now(), done: false, subject_id: sc.b ? null : curSubj(), part: sc.b ? null : sc.p || null, topic: sc.b ? null : sc.t || null, label: scopeLabel() };
     busy = false; renderScope(); renderRun(); box().scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (err) { busy = false; renderSetup(err.message); }
 }
@@ -401,7 +434,7 @@ async function finish() {
   if (me) {
     // answer: chỉ số phương án gốc đã chọn (trắc nghiệm) hoặc các chữ đã điền — để xem lại lượt làm sau này.
     const items = r0.items.map((q, i) => { const r = r0.res[i]; return { id: q.id, ok: !!(r && r.ok), answer: !r ? null : q.kind === 'm' ? q.oi[r.pick] : r.given }; });
-    try { await api('/attempts', { method: 'POST', body: { mode: r0.m, level: r0.l, duration: r0.rec.duration, subject_id: r0.subject_id || undefined, topic: r0.topic || undefined, items } }); r0.saved = true; await loadMine(); }
+    try { await api('/attempts', { method: 'POST', body: { mode: r0.m, level: r0.l, duration: r0.rec.duration, subject_id: r0.subject_id || undefined, part: r0.part || undefined, topic: r0.topic || undefined, items } }); r0.saved = true; await loadMine(); }
     catch (err) { r0.saved = false; r0.err = err.message; }
     if (run === r0) renderSave(); renderGrid();
   }
@@ -477,13 +510,13 @@ function renderResults() {
     : `<tr><td colspan="8" class="muted">${boardErr ? esc(boardErr) : 'Chưa ai làm phần này. Làm bài đầu tiên để mở bảng xếp hạng!'}</td></tr>`;
   $('#boardNote').textContent = boardErr ? 'Không tải được bảng xếp hạng.' : `${board.length} người đã làm ${MODE[rf.m].toLowerCase()}${rf.l ? ' mức ' + LV[rf.l] : ''}${rf.s ? ' môn ' + subjName(rf.s) : ''}. Bảng tự cập nhật mỗi 30 giây.`;
   const all = myAtt.filter((r) => !rf.s || r.subjectId === rf.s).reverse();
-  $('#hist tbody').innerHTML = all.length ? all.slice(0, 80).map((r) => `<tr><td style="white-space:nowrap">${fmtD(r.at)}</td><td>${esc(subjName(r.subjectId))}${r.topic ? `<br><span class="small muted">${esc(r.topic)}</span>` : ''}</td><td>${MODE[r.mode]}</td><td>${lvName(r)}</td><td class="n">${r.score}/${r.total}</td><td class="n"><b>${r.pct}%</b></td><td class="n">${fmtT(r.duration)}</td><td><button class="linkbtn" type="button" data-at="${r.id}">Xem lại</button></td></tr>`).join('')
+  $('#hist tbody').innerHTML = all.length ? all.slice(0, 80).map((r) => `<tr><td style="white-space:nowrap">${fmtD(r.at)}</td><td>${esc(subjName(r.subjectId))}${ptl(r.part, r.topic) ? `<br><span class="small muted">${esc(ptl(r.part, r.topic))}</span>` : ''}</td><td>${MODE[r.mode]}</td><td>${lvName(r)}</td><td class="n">${r.score}/${r.total}</td><td class="n"><b>${r.pct}%</b></td><td class="n">${fmtT(r.duration)}</td><td><button class="linkbtn" type="button" data-at="${r.id}">Xem lại</button></td></tr>`).join('')
     : `<tr><td colspan="8" class="muted">${me ? 'Chưa có lần làm nào.' : 'Đăng nhập để lưu và xem lịch sử các lần làm.'}</td></tr>`;
   drawChart();
 }
 $('#board').addEventListener('click', async (e) => { const tr = e.target.closest('tr[data-id]'); if (!tr) return; const id = +tr.dataset.id; selFriend = (me && id === me.id) || selFriend === id ? null : id; await loadFriend(); renderResults(); });
 $('#board').addEventListener('keydown', (e) => { if (e.key === 'Enter') { const tr = e.target.closest('tr[data-id]'); if (tr) tr.click(); } });
-$('#weak').addEventListener('click', (e) => { const a = e.target.closest('a[data-topic]'); if (!a) return; sc.s = +a.dataset.s || null; sc.t = a.dataset.topic; sc.b = null; fl.lv = 0; fl.i = 0; scopeChanged(); });
+$('#weak').addEventListener('click', (e) => { const a = e.target.closest('a[data-topic]'); if (!a) return; sc.s = +a.dataset.s || null; sc.t = a.dataset.topic; sc.b = null; sc.p = partOfTopic(curSubj(), sc.t); fixPart(); fl.lv = 0; fl.i = 0; scopeChanged(); });
 // Xem lại một lượt làm: từng câu, câu trả lời của mình và đáp án.
 $('#hist').addEventListener('click', async (e) => {
   const b = e.target.closest('[data-at]'); if (!b) return;
@@ -501,7 +534,7 @@ function showAttempt(j) {
       ${q.explain ? `<br><span class="small muted">${esc(q.explain)}</span>` : ''}</li>`;
   };
   $('#atBody').innerHTML = `<h3 id="atT">${MODE[a.mode]} · ${lvName(a)} · ${fmtD(a.at)}</h3>
-    <p class="muted" style="margin:4px 0 12px">${esc(subjName(a.subjectId))}${a.topic ? ' · ' + esc(a.topic) : ''} · ${a.score}/${a.total} câu đúng (${a.pct}%) · ${fmtT(a.duration)}</p>
+    <p class="muted" style="margin:4px 0 12px">${esc(subjName(a.subjectId))}${a.part && a.part !== DEFAULT_PART ? ' · ' + esc(a.part) : ''}${a.topic ? ' · ' + esc(a.topic) : ''} · ${a.score}/${a.total} câu đúng (${a.pct}%) · ${fmtT(a.duration)}</p>
     ${j.items.length ? `<ol class="rev">${j.items.map(row).join('')}</ol>` : '<p class="muted">Lượt này không lưu chi tiết từng câu (làm trước khi có tính năng xem lại, hoặc do quản trị nhập tay).</p>'}`;
   openOv('#atOv');
 }
@@ -540,7 +573,7 @@ async function loadLots(more) {
   renderLots();
 }
 function itemHTML(it) {
-  const head = `<div><span class="tag">${TYPE_VI[it.type] || it.type}</span><span class="small muted">#${it.id} · ${esc(it.topic || '')}${it.level ? ' · ' + LV[it.level] : ''}${it.active ? '' : ' · đang ẩn'}</span></div>`;
+  const head = `<div><span class="tag">${TYPE_VI[it.type] || it.type}</span><span class="small muted">#${it.id} · ${esc(ptl(it.part, it.topic))}${it.level ? ' · ' + LV[it.level] : ''}${it.active ? '' : ' · đang ẩn'}</span></div>`;
   let body;
   if (it.type === 'flashcard') body = `<div>${it.kind === 'cloze' ? gapify(rich(it.front)) : rich(it.front)}</div><div class="small back-pre muted">${rich(it.back)}</div>`;
   else if (it.type === 'mcq') body = `<div>${esc(it.q)}</div><div class="small">${(it.options || []).map((o, i) => (i === it.answer ? `<span class="ans">${'ABCD'[i]}. ${esc(o)}</span>` : `${'ABCD'[i]}. ${esc(o)}`)).join(' · ')}</div>`;
@@ -656,11 +689,16 @@ $('#bulk').value = JSON.stringify([
   { kind: 'essay', level: 1, subject_id: 0, topic: 'Tên chủ đề', data: { k: 'b', q: 'Ti thể tạo ra ___ qua hô hấp ___.', a: [['ATP'], ['tế bào', 'hiếu khí']], hint: 'năng lượng', loose: false, explain: '…' } },
 ], null, 1);
 let edit = null, aList = [], aTimer, pendingEditQ = null;
-const blankQ = () => ({ kind: 'mcq', level: 1, tense: 'ps', subject_id: null, topic: '', data: { q: '', options: ['', '', '', ''], answer: 0, explain: '', k: 'v', a: [], p: '', hint: '', loose: false }, active: true });
+const blankQ = () => ({ kind: 'mcq', level: 1, tense: 'ps', subject_id: null, part: null, topic: '', data: { q: '', options: ['', '', '', ''], answer: 0, explain: '', k: 'v', a: [], p: '', hint: '', loose: false }, active: true });
 const enSubj = (id) => !SUBJ.english_id || !id || id === SUBJ.english_id;
-const topicList = (id) => { const x = subOf(id); return x ? x.topics.map((t) => t.name) : []; };
+const topicList = (id, part) => { const x = subOf(id); return x ? [...new Set(x.topics.filter((t) => !part || eqi(t.part, part)).map((t) => t.name))] : []; };
+const partList = (id) => partsOf(id).map((x) => x.name);
+// Phần mặc định của form: phần đang chọn ở thanh trên nếu cùng môn ("mọi phần" → trống), Tiếng Anh → 12 thì, còn lại trống (= "Chung").
+const defPartFor = (sid) => (sid === curSubj() && sc.p != null && !sc.b ? sc.p : enSubj(sid) ? TENSE_PART : '');
+const partField = (sid, part) => `<label>Phần bài <span class="hint">Chọn phần có sẵn hoặc gõ tên mới; trống = “${DEFAULT_PART}”.</span><input name="part" list="partDL" value="${esc(part || '')}" maxlength="80" autocomplete="off"><datalist id="partDL">${partList(sid).map((t) => `<option value="${esc(t)}">`).join('')}</datalist></label>`;
 function formHTML(q) {
   const d = q.data, isM = q.kind === 'mcq', sid = q.subject_id || SUBJ.english_id, en = enSubj(sid);
+  const part = q.part ?? defPartFor(sid), tm = en && part === TENSE_PART; // tm: phần 12 thì → chọn thì thay cho chủ đề
   const k = en ? d.k : 'b', ek = en ? EK_VI : { b: EK_VI.b }, blk = k === 'v' || k === 'b';
   const ansTxt = q.kind === 'essay' ? (blk ? (d.a || []).map((x) => [].concat(x).join(' | ')).join('\n') : (d.a || []).join('\n')) : '';
   return `<div class="grid3">
@@ -668,8 +706,9 @@ function formHTML(q) {
    <label>Mức độ<select name="level">${[1, 2, 3].map((l) => `<option value="${l}" ${q.level === l ? 'selected' : ''}>${LV[l]}</option>`).join('')}</select></label>
    <label>Môn<select name="subject_id">${subjOpts(sid) || '<option value="">Tiếng Anh</option>'}</select></label>
   </div>
-  ${en ? `<label>Thì<select name="tense">${T.map((t) => `<option value="${t.id}" ${q.tense === t.id ? 'selected' : ''}>${t.vi}</option>`).join('')}</select></label>`
-    : `<label>Chủ đề <span class="hint">Chọn chủ đề có sẵn hoặc gõ tên mới.</span><input name="topic" list="topicDL" value="${esc(q.topic || '')}" maxlength="80" required autocomplete="off"><datalist id="topicDL">${topicList(sid).map((t) => `<option value="${esc(t)}">`).join('')}</datalist></label>`}
+  <div class="grid2">${partField(sid, part)}
+  ${tm ? `<label>Thì<select name="tense">${T.map((t) => `<option value="${t.id}" ${q.tense === t.id ? 'selected' : ''}>${t.vi}</option>`).join('')}</select></label>`
+    : `<label>Chủ đề <span class="hint">Chọn chủ đề có sẵn hoặc gõ tên mới.</span><input name="topic" list="topicDL" value="${esc(q.topic || '')}" maxlength="80" required autocomplete="off"><datalist id="topicDL">${topicList(sid, part).map((t) => `<option value="${esc(t)}">`).join('')}</datalist></label>`}</div>
   ${isM ? '' : `<label>Dạng tự luận<select name="k">${Object.entries(ek).map(([x, v]) => `<option value="${x}" ${k === x ? 'selected' : ''}>${v}</option>`).join('')}</select></label>`}
   <label>Câu hỏi <span class="hint">${isM ? 'Dùng ___ cho chỗ trống.' : k === 'b' ? 'Mỗi chỗ trống viết ___ (tối đa 5 chỗ).' : k === 'v' ? 'Ghi động từ trong ngoặc và ___ cho mỗi chỗ trống, ví dụ: She (live) ___ here since 2018.' : k === 'r' ? 'Câu gốc cần viết lại.' : 'Câu có lỗi sai.'}</span><textarea name="q" required>${esc(d.q)}</textarea></label>
   ${isM ? `<div><div style="font-weight:600;font-size:14px;margin-bottom:6px">4 đáp án <span class="hint">— chọn nút tròn ở đáp án đúng</span></div>${[0, 1, 2, 3].map((i) => `<div class="optrow" style="margin-bottom:6px"><input type="radio" name="answer" value="${i}" ${d.answer === i ? 'checked' : ''} aria-label="Đáp án ${'ABCD'[i]} đúng"><b>${'ABCD'[i]}</b><input type="text" name="o${i}" value="${esc((d.options || [])[i] || '')}" required></div>`).join('')}</div>`
@@ -685,7 +724,8 @@ let draft = blankQ();
 function readForm() {
   const f = $('#qForm'); const g = (n) => f.elements[n]?.value ?? '';
   const kind = g('kind'), subject_id = +g('subject_id') || SUBJ.english_id || null, en = enSubj(subject_id);
-  const q = { kind, level: +g('level'), subject_id, tense: en ? g('tense') : null, topic: en ? '' : g('topic').trim(), data: {}, active: f.elements.active ? f.elements.active.checked : true };
+  const part = g('part').replace(/\s+/g, ' ').trim(), tm = en && part === TENSE_PART;
+  const q = { kind, level: +g('level'), subject_id, part, tense: tm ? g('tense') : null, topic: tm ? '' : g('topic').trim(), data: {}, active: f.elements.active ? f.elements.active.checked : true };
   if (kind === 'mcq') q.data = { q: g('q'), options: [0, 1, 2, 3].map((i) => g('o' + i)), answer: +(f.querySelector('input[name=answer]:checked')?.value ?? 0), explain: g('explain') };
   else {
     const k = en ? g('k') || 'v' : 'b'; const lines = g('a').split('\n').map((x) => x.trim()).filter(Boolean);
@@ -705,17 +745,17 @@ async function editQuestionById(id) {
   } catch (err) { toast(err.message); }
 }
 $('#qForm').addEventListener('change', (e) => {
-  if (!['kind', 'k', 'subject_id'].includes(e.target.name)) return;
+  if (!['kind', 'k', 'subject_id', 'part'].includes(e.target.name)) return;
   const cur = readForm(); draft = { ...cur, tense: cur.tense || 'ps', data: { ...blankQ().data, ...cur.data } };
   if (e.target.name === 'kind' && cur.kind === 'essay') draft.data.k = enSubj(cur.subject_id) ? draft.data.k || 'v' : 'b';
-  if (e.target.name === 'subject_id') { draft.topic = ''; if (!enSubj(cur.subject_id)) draft.data.k = 'b'; }
+  if (e.target.name === 'subject_id') { draft.topic = ''; draft.part = defPartFor(cur.subject_id); if (!enSubj(cur.subject_id)) draft.data.k = 'b'; }
   if (e.target.name === 'k') draft.data.a = []; renderForm();
 });
 $('#qForm').addEventListener('submit', async (e) => {
   e.preventDefault(); const q = readForm(); const msg = $('#fMsg'); msg.className = 'msg'; msg.textContent = 'Đang lưu…';
   try {
     if (edit) await api('/admin/questions/' + edit, { method: 'PUT', body: q }); else await api('/admin/questions', { method: 'POST', body: q });
-    const wasEdit = edit; edit = null; draft = { ...blankQ(), kind: q.kind, level: q.level, tense: q.tense || 'ps', subject_id: q.subject_id, topic: q.topic, data: { ...blankQ().data, k: q.data.k || 'v' } }; renderForm();
+    const wasEdit = edit; edit = null; draft = { ...blankQ(), kind: q.kind, level: q.level, tense: q.tense || 'ps', subject_id: q.subject_id, part: q.part, topic: q.topic, data: { ...blankQ().data, k: q.data.k || 'v' } }; renderForm();
     const m2 = $('#fMsg'); m2.className = 'msg ok'; m2.textContent = wasEdit ? `Đã lưu câu #${wasEdit}.` : 'Đã thêm câu hỏi mới.';
     loadAdmin(); touched('questions');
   } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; }
@@ -734,7 +774,7 @@ async function loadAdmin() {
 function renderAdmin() {
   $('#aStats').textContent = 'Câu đã ẩn không xuất hiện trong đề nhưng vẫn giữ lại; câu bị xóa nằm trong thùng rác. Câu do Claude tạo có nhãn AI.';
   $('#aCount').textContent = `${aList.length} câu${aList.length >= 600 ? ' (hiện tối đa 600, hãy lọc thêm)' : ''}`;
-  $('#qTable tbody').innerHTML = aList.map((q) => `<tr class="${q.active ? '' : 'off'}"><td class="n">${q.id}</td><td>${KIND_VI[q.kind]}${q.kind === 'essay' ? '<br><span class="small muted">' + EK_VI[q.data.k] + '</span>' : ''}</td><td>${LV[q.level]}</td><td>${esc(subjName(q.subject_id))}<br><span class="small muted">${esc(q.topic || TM[q.tense]?.vi || '')}</span>${q.origin === 'ai' ? ' <span class="pill">AI</span>' : ''}</td><td class="qq">${esc(q.data.q)}${q.data.p ? ` <span class="muted">→ ${esc(q.data.p)} …</span>` : ''}<br><span class="small muted">Đáp án: ${esc(q.kind === 'mcq' ? q.data.options[q.data.answer] : q.data.k === 'v' || q.data.k === 'b' ? q.data.a.map((x) => x[0]).join(' / ') : q.data.a[0])}</span></td>
+  $('#qTable tbody').innerHTML = aList.map((q) => `<tr class="${q.active ? '' : 'off'}"><td class="n">${q.id}</td><td>${KIND_VI[q.kind]}${q.kind === 'essay' ? '<br><span class="small muted">' + EK_VI[q.data.k] + '</span>' : ''}</td><td>${LV[q.level]}</td><td>${esc(subjName(q.subject_id))}<br><span class="small muted">${esc(ptl(q.part, q.topic || TM[q.tense]?.vi))}</span>${q.origin === 'ai' ? ' <span class="pill">AI</span>' : ''}</td><td class="qq">${esc(q.data.q)}${q.data.p ? ` <span class="muted">→ ${esc(q.data.p)} …</span>` : ''}<br><span class="small muted">Đáp án: ${esc(q.kind === 'mcq' ? q.data.options[q.data.answer] : q.data.k === 'v' || q.data.k === 'b' ? q.data.a.map((x) => x[0]).join(' / ') : q.data.a[0])}</span></td>
    <td><div class="acts"><button class="btn" type="button" data-edit="${q.id}">Sửa</button><button class="btn" type="button" data-tog="${q.id}">${q.active ? 'Ẩn' : 'Hiện lại'}</button><button class="btn danger" type="button" data-del="${q.id}">Xóa</button></div></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Không có câu nào khớp bộ lọc.</td></tr>';
 }
 $('#qTable').addEventListener('click', async (e) => {
@@ -890,7 +930,7 @@ async function loadCardsAdmin() {
   const p = new URLSearchParams(); [['subject_id', '#fcSubj'], ['tense', '#fcTense'], ['kind', '#fcKind'], ['active', '#fcActive'], ['q', '#fcQ']].forEach(([k, s]) => { const v = $(s).value.trim(); if (v) p.set(k, v); });
   try { fcList = (await api('/admin/flashcards?' + p)).cards; } catch (err) { $('#fcCount').textContent = err.message; return; }
   $('#fcCount').textContent = `${fcList.length} thẻ · người học thấy thẻ theo thứ tự tăng dần`;
-  $('#fcTable tbody').innerHTML = fcList.map((c) => `<tr class="${c.active ? '' : 'off'}"><td class="n">${c.sort}<br><span class="small muted">#${c.id}</span></td><td>${esc(subjName(c.subject_id))}<br><span class="small muted">${esc(c.topic || TM[c.tense]?.vi || '')}</span>${c.origin === 'ai' ? ' <span class="pill">AI</span>' : ''}</td><td>${CK[c.kind]}${c.level ? '<br><span class="small muted">' + LV[c.level] + '</span>' : ''}</td><td class="qq">${c.kind === 'cloze' ? gapify(rich(c.front)) : rich(c.front)}</td><td class="qq small back-pre">${rich(trunc(c.back, 220))}</td>
+  $('#fcTable tbody').innerHTML = fcList.map((c) => `<tr class="${c.active ? '' : 'off'}"><td class="n">${c.sort}<br><span class="small muted">#${c.id}</span></td><td>${esc(subjName(c.subject_id))}<br><span class="small muted">${esc(ptl(c.part, c.topic || TM[c.tense]?.vi))}</span>${c.origin === 'ai' ? ' <span class="pill">AI</span>' : ''}</td><td>${CK[c.kind]}${c.level ? '<br><span class="small muted">' + LV[c.level] + '</span>' : ''}</td><td class="qq">${c.kind === 'cloze' ? gapify(rich(c.front)) : rich(c.front)}</td><td class="qq small back-pre">${rich(trunc(c.back, 220))}</td>
    <td><div class="acts"><button class="btn" type="button" data-edit="${c.id}">Sửa</button><button class="btn" type="button" data-tog="${c.id}">${c.active ? 'Ẩn' : 'Hiện lại'}</button><button class="btn danger" type="button" data-del="${c.id}">Xóa</button></div></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Không có thẻ nào khớp bộ lọc.</td></tr>';
 }
 function cardEditor(c) {
@@ -898,17 +938,17 @@ function cardEditor(c) {
   openEditor({
     isNew, title: isNew ? 'Thêm thẻ flashcard' : `Sửa thẻ #${c.id}`,
     note: 'Viết [[chữ]] để tô đậm, xuống dòng được giữ nguyên. Thẻ điền chỗ trống: mặt trước có ___, mặt sau là câu đầy đủ. Thẻ 12 thì (công thức, trường hợp dùng, dấu hiệu) chỉ dùng với môn Tiếng Anh và cần chọn thì.',
-    values: c ? { subject_id: c.subject_id || SUBJ.english_id, topic: c.topic || '', tense: c.tense || '', kind: c.kind, level: c.level || '', sort: c.sort, active: c.active, front: c.front, back: c.back }
-      : { subject_id: +$('#fcSubj').value || curSubj(), topic: '', tense: '', kind: $('#fcKind').value || 'qa', level: '', sort: '', active: true, front: '', back: '' },
+    values: c ? { subject_id: c.subject_id || SUBJ.english_id, part: c.part || '', topic: c.topic || '', tense: c.tense || '', kind: c.kind, level: c.level || '', sort: c.sort, active: c.active, front: c.front, back: c.back }
+      : { subject_id: +$('#fcSubj').value || curSubj(), part: defPartFor(+$('#fcSubj').value || curSubj()), topic: '', tense: '', kind: $('#fcKind').value || 'qa', level: '', sort: '', active: true, front: '', back: '' },
     rows: [
       [{ n: 'subject_id', l: 'Môn', type: 'select', opts: subList().map((x) => [x.id, x.branch + ' › ' + x.name]) }],
-      [{ n: 'topic', l: 'Chủ đề', hint: 'bỏ trống nếu chọn thì' }, { n: 'tense', l: 'Thì', type: 'select', hint: 'chỉ với tiếng Anh', opts: [['', '—'], ...tenseOpts] }],
+      [{ n: 'part', l: 'Phần bài', hint: `trống = ${DEFAULT_PART}; thẻ thì dùng ${TENSE_PART}` }, { n: 'topic', l: 'Chủ đề', hint: 'bỏ trống nếu chọn thì' }, { n: 'tense', l: 'Thì', type: 'select', hint: 'chỉ với tiếng Anh', opts: [['', '—'], ...tenseOpts] }],
       [{ n: 'kind', l: 'Loại thẻ', type: 'select', opts: Object.entries(CK) }, { n: 'level', l: 'Mức', type: 'select', opts: [['', '—'], [1, 'Dễ'], [2, 'Trung bình'], [3, 'Khó']] }, { n: 'sort', l: 'Thứ tự', type: 'number', hint: 'trống = cuối' }],
       [{ n: 'front', l: 'Mặt trước', type: 'textarea', rows: 2 }],
       [{ n: 'back', l: 'Mặt sau', type: 'textarea', rows: 5 }],
       [{ n: 'active', l: 'Đang dùng (bỏ chọn để ẩn với người học)', type: 'checkbox' }],
     ],
-    save: (v) => { const body = { ...v, subject_id: +v.subject_id || null, tense: v.tense || null, topic: v.topic.trim(), level: v.level ? +v.level : null }; return isNew ? api('/admin/flashcards', { method: 'POST', body }) : api('/admin/flashcards/' + c.id, { method: 'PUT', body }); },
+    save: (v) => { const body = { ...v, subject_id: +v.subject_id || null, tense: v.tense || null, part: v.part.trim(), topic: v.topic.trim(), level: v.level ? +v.level : null }; return isNew ? api('/admin/flashcards', { method: 'POST', body }) : api('/admin/flashcards/' + c.id, { method: 'PUT', body }); },
     after: () => { if (asub === 'flashcard') loadCardsAdmin(); touched('flashcards'); toast(isNew ? 'Đã thêm thẻ.' : `Đã lưu thẻ #${c.id}.`); },
   });
 }
@@ -933,7 +973,7 @@ async function reloadSubjects() { await loadSubjects(); fillSubjSelects(); rende
 function renderSubjAdmin() {
   const btns = (x, add) => `${add ? `<button class="btn" type="button" data-sj-add="${x.id}">+ Môn</button>` : ''}<button class="btn" type="button" data-sj-ren="${x.id}">Đổi tên</button>${x.id === SUBJ.english_id || (add && x.subjects.some((y) => y.id === SUBJ.english_id)) ? '' : `<button class="btn danger" type="button" data-sj-del="${x.id}">Xóa</button>`}`;
   $('#sjTree').innerHTML = SUBJ.tree.map((n) => `<div class="sjn"><div class="ahead"><h3>${esc(n.name)}</h3><div class="sjs"><span class="acts">${btns(n, true)}</span></div></div>
-    <ul class="sjs">${n.subjects.map((x) => `<li><span><b>${esc(x.name)}</b> <span class="small muted">${x.questions} câu · ${x.flashcards} thẻ · ${x.topics.length} chủ đề${x.id === SUBJ.english_id ? ' · có bản đồ 12 thì' : ''}</span></span><span class="acts">${btns(x, false)}</span></li>`).join('') || '<li class="muted">Chưa có môn nào.</li>'}</ul></div>`).join('')
+    <ul class="sjs">${n.subjects.map((x) => `<li><span><b>${esc(x.name)}</b> <span class="small muted">${x.questions} câu · ${x.flashcards} thẻ · ${x.topics.length} chủ đề${x.id === SUBJ.english_id ? ' · phần 12 thì có bản đồ thì' : ''}</span>${(x.parts || []).length ? `<span class="sjp">${x.parts.map((pp) => `<span class="pill">${esc(pp.name)} · ${pp.topics.length} chủ đề, ${pp.questions} câu, ${pp.flashcards} thẻ <button class="linkbtn" type="button" data-pt-ren="${x.id}" data-pt="${esc(pp.name)}">đổi tên</button></span>`).join('')}</span>` : ''}</span><span class="acts">${btns(x, false)}</span></li>`).join('') || '<li class="muted">Chưa có môn nào.</li>'}</ul></div>`).join('')
     || '<p class="muted">Chưa có ngành nào. Bấm “+ Thêm ngành”, hoặc để Claude tự tạo khi bạn gửi bài cần ôn.</p>';
 }
 const findSj = (id) => SUBJ.tree.find((n) => n.id === id) || subOf(id);
@@ -947,11 +987,22 @@ function subjEditor({ id, parent }) {
     after: () => { reloadSubjects(); toast(ed.existed ? 'Tên này đã có sẵn, không tạo thêm.' : 'Đã lưu.'); },
   });
 }
+// Đổi tên phần bài: mọi câu hỏi/thẻ của phần chuyển sang tên mới (trùng tên phần khác = gộp hai phần).
+function partEditor(sid, name) {
+  openEditor({
+    isNew: false, title: `Đổi tên phần “${name}” (${subjName(sid)})`,
+    note: name === TENSE_PART && sid === SUBJ.english_id ? `Bản đồ 12 thì chỉ hiện ở phần tên “${TENSE_PART}”.` : 'Gõ tên một phần đã có để gộp hai phần làm một.',
+    values: { name }, rows: [[{ n: 'name', l: 'Tên mới', hint: '1–80 ký tự' }]],
+    save: async (v) => { const j = await api(`/subjects/${sid}/part`, { method: 'PUT', body: { from: name, to: v.name } }); ed.n = j.updated; if (eqi(sc.p, name)) { sc.p = v.name.trim(); saveScope(); } },
+    after: () => { reloadSubjects(); loadCards(); toast(`Đã chuyển ${ed.n} câu hỏi/thẻ sang phần mới.`); },
+  });
+}
 $('#sjNew').addEventListener('click', () => subjEditor({}));
 $('#sjTree').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.sjAdd) subjEditor({ parent: +b.dataset.sjAdd });
   else if (b.dataset.sjRen) subjEditor({ id: +b.dataset.sjRen });
+  else if (b.dataset.ptRen) partEditor(+b.dataset.ptRen, b.dataset.pt);
   else if (b.dataset.sjDel) { const x = findSj(+b.dataset.sjDel); softDelete('subjects', x.id, `“${x.name}”`, reloadSubjects); }
 });
 

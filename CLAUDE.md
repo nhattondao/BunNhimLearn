@@ -13,11 +13,12 @@ Biến môi trường (Railway): `DATABASE_URL`, `GOOGLE_CLIENT_ID`, `SESSION_SE
 
 ## Dữ liệu (PostgreSQL)
 
-Bảng do `server/db.js` tự tạo khi khởi động (`CREATE TABLE IF NOT EXISTS`). Dữ liệu mẫu chỉ nạp khi bảng **chưa từng có dòng nào** (sequence `*_id_seq` chưa dùng): `server/seed-questions.json` (231 câu) → `questions`; thẻ sinh từ `web/tenses.js` (69 thẻ) → `flashcards`. Bước chuyển dữ liệu một lần dùng `once(key, fn)` + bảng `app_meta(key, value)`: `subjects-v1` tạo ngành "Ngoại ngữ" → môn "Tiếng Anh", gán mọi câu/thẻ cũ vào môn này với `topic` = tên thì tiếng Việt (`app_meta['subjects-v1'].subject_id` = id môn Tiếng Anh).
+Bảng do `server/db.js` tự tạo khi khởi động (`CREATE TABLE IF NOT EXISTS`). Dữ liệu mẫu chỉ nạp khi bảng **chưa từng có dòng nào** (sequence `*_id_seq` chưa dùng): `server/seed-questions.json` (231 câu) → `questions`; thẻ sinh từ `web/tenses.js` (69 thẻ) → `flashcards`. Bước chuyển dữ liệu một lần dùng `once(key, fn)` + bảng `app_meta(key, value)`: `subjects-v1` tạo ngành "Ngoại ngữ" → môn "Tiếng Anh", gán mọi câu/thẻ cũ vào môn này với `topic` = tên thì tiếng Việt (`app_meta['subjects-v1'].subject_id` = id môn Tiếng Anh). `parts-v1` đặt `part = '12 thì'` cho câu/thẻ có `tense` của môn Tiếng Anh, `'Chung'` cho mục còn lại.
 
 **Xóa mềm**: các bảng chính có `deleted_at, deleted_by`. Khác NULL = đang ở thùng rác. Truy vấn công khai và danh sách quản trị luôn lọc `deleted_at IS NULL`. Người học bị xóa không đăng nhập được và biến khỏi bảng xếp hạng; lượt làm bị xóa không tính điểm.
 
 - `subjects(id, parent_id, name, sort, created_by)` — cây 2 cấp: ngành (`parent_id` NULL) → môn. Câu hỏi/thẻ luôn thuộc một **môn**. Tên duy nhất trong cùng cấp (không tính dòng đã xóa).
+- **Phần bài** (`part`, chữ tự do ≤80 ký tự trên `questions`, `flashcards`, `attempts`): cấp giữa môn và chủ đề — Môn → Phần → Chủ đề. Không ghi phần = `'Chung'` (`DEFAULT_PART`); bộ 12 thì là phần `'12 thì'` (`TENSE_PART`, hằng ở `validate.js` và đầu `web/app.js`). Không có bảng riêng: danh sách phần lấy từ dữ liệu (`subjectTree()` trả `parts[{name, topics[]}]` và `topics[]` phẳng kèm `part`); đổi tên/gộp phần bằng `PUT /api/subjects/:id/part {from, to}`.
 - `users(id, google_sub UNIQUE, email, name, note, created_at, last_login)` — `name` là tên hiển thị tự đặt, duy nhất theo `lower(name)`. Tài khoản do quản trị tạo sẵn có `google_sub = 'pending:<email>'` (`upsertUser` trong `server/index.js`).
 - `questions(id, kind 'mcq'|'essay', level 1–3, subject_id, topic, tense?, data JSONB, active, origin 'seed'|'manual'|'import'|'ai', batch_id?, created_by, ...)`
   - mcq: `data = {q, options[4], answer 0–3, explain}`
@@ -34,7 +35,7 @@ Thay đổi schema: thêm câu lệnh idempotent (`ALTER TABLE … ADD COLUMN IF
 ## Connector Claude (MCP) — `server/mcp.js`
 
 - Streamable HTTP, không giữ phiên (mỗi POST một `McpServer` mới), `POST /mcp` hoặc `/mcp/<khóa>`; khóa cũng nhận qua `Authorization: Bearer` hoặc `x-api-key`. Khóa → email trong `MCP_KEYS` → người học. Giới hạn 60 lần gọi công cụ/giờ mỗi khóa.
-- Công cụ: `list_learners`, `list_subjects`, `create_subject`, `add_items`, `update_items`, `delete_items`, `list_items`, `list_batches`, `get_stats`. Hướng dẫn cho Claude nằm ở `INSTRUCTIONS`. Mẫu lời nhắn (MCP prompts, chọn ở nút "+" trên claude.ai): `tao_bo_on_tap`, `on_diem_yeu`, `sua_lo_vua_tao`.
+- Công cụ: `list_learners`, `list_subjects`, `create_subject`, `add_items` (có `part` mặc định cho cả lô, mỗi mục ghi đè được), `update_items`, `delete_items`, `list_items`, `list_batches`, `get_stats`. Hướng dẫn cho Claude nằm ở `INSTRUCTIONS`. Mẫu lời nhắn (MCP prompts, chọn ở nút "+" trên claude.ai): `tao_bo_on_tap`, `on_diem_yeu`, `sua_lo_vua_tao`.
 - Hai người dùng chung **một tài khoản Claude**: tham số `for_user` (tên hoặc email) chọn ai nhận lô; không có thì là chủ khóa. `created_by` vẫn lưu nhưng giao diện **không hiện người tạo** (chỉ hiện nhãn "AI").
 - Qua connector chỉ sửa/xóa được mục `origin = 'ai'`. Mục lỗi được trả lại kèm lý do, mục đúng vẫn lưu (khuôn zod chỉ ràng buộc kiểu; giới hạn chi tiết do `validate.js` kiểm tra).
 - Trên claude.ai: Settings → Connectors → thêm custom connector với URL `https://bunnhimlearn-production.up.railway.app/mcp/<khóa>`.
@@ -42,7 +43,7 @@ Thay đổi schema: thêm câu lệnh idempotent (`ALTER TABLE … ADD COLUMN IF
 ## Luồng chính (API web)
 
 - Đăng nhập: Google Identity Services → `POST /api/auth/google {credential}` → JWT phiên (90 ngày) ở `localStorage['bn_token']`, gửi qua `Authorization: Bearer`.
-- Phạm vi học: `subject_id` + `topic`/`topics`, hoặc `batch_id` (một lô AI). Không có `subject_id` = môn Tiếng Anh (tương thích bản cũ). Dùng ở `POST /api/tests`, `GET /api/flashcards`, `GET /api/questions/stats`.
+- Phạm vi học: `subject_id` + `part` + `topic`/`topics`, hoặc `batch_id` (một lô AI). Không có `part` = mọi phần; không có `subject_id` = môn Tiếng Anh, phần 12 thì (tương thích bản cũ). Dùng ở `POST /api/tests`, `GET /api/flashcards`, `GET /api/questions/stats`.
 - Lấy đề: `POST /api/tests {mode, level 0–3, n≤20, subject_id?, topic?, batch_id?}` — ưu tiên câu chưa gặp, rồi câu gặp lâu nhất. `mix` = tới 20 câu: mức 1/2/3 lấy 4+3 / 4+3 / 4+2; với `batch_id` thì lấy mọi câu trong lô.
 - Chấm điểm ở trình duyệt: `fillOk()` cho `k='b'` (khớp đúng sau chuẩn hóa NFC, bỏ hoa/thường, dấu câu; sai dấu tiếng Việt là sai trừ khi `loose`), `same()` cho các dạng tiếng Anh. `POST /api/attempts {mode, level, duration, subject_id?, topic?, items:[{id, ok, answer}]}`; server tự tính `by_topic`, `by_tense`.
 - Xếp hạng & lịch sử: `GET /api/leaderboard?mode=&level=&subject_id=`, `GET /api/users/:id/attempts`, `GET /api/me/attempts`, `GET /api/me/attempts/:id` (từng câu để xem lại).
@@ -53,7 +54,7 @@ Thay đổi schema: thêm câu lệnh idempotent (`ALTER TABLE … ADD COLUMN IF
 ## Frontend (`web/`)
 
 - `index.html`: CSS + 5 trang theo hash `#flashcard`, `#lam-bai`, `#ai-moi` (khi đăng nhập), `#xep-hang`, `#quan-tri` (admin; 7 mục `#quan-tri/{cau-hoi|xep-hang|nguoi-hoc|bao-loi|flashcard|mon-hoc|thung-rac}`). Thanh chọn môn/chủ đề (`#scopeBar`) dùng chung cho flashcard và làm bài, ẩn khi đang làm dở bài.
-- `app.js`: toàn bộ logic, một IIFE. Phạm vi đang học ở `sc = {s, t, b}` (`localStorage['bn_scope']`; `b` = lô AI, xóa khi đăng nhập/đăng xuất). Môn Tiếng Anh giữ bản đồ 12 thì và bảng lý thuyết từ `tenses.js`; môn khác hiện danh sách chủ đề. Giá trị từ API luôn `esc()` trước khi chèn HTML (`rich()` = `esc` rồi `[[…]]` → `<b>`; `gapify()` vẽ `___`). Thêm/sửa (trừ câu hỏi) dùng `openEditor()`; xóa hiện "Hoàn tác" (`softDelete()`); thao tác không hoàn tác được phải bấm hai lần (`armed()`).
+- `app.js`: toàn bộ logic, một IIFE. Phạm vi đang học ở `sc = {s, p, t, b}` (`localStorage['bn_scope']`; `p` = phần, `''` = mọi phần, `null` = chưa chọn → `fixPart()` chọn mặc định; `b` = lô AI, xóa khi đăng nhập/đăng xuất). Ô chọn Phần chỉ hiện khi môn có phần khác "Chung". Bản đồ 12 thì, bảng lý thuyết từ `tenses.js` và ô chọn thì trong form quản trị chỉ có ở phần "12 thì" của môn Tiếng Anh (`isEn()`); nơi khác hiện danh sách chủ đề. Giá trị từ API luôn `esc()` trước khi chèn HTML (`rich()` = `esc` rồi `[[…]]` → `<b>`; `gapify()` vẽ `___`). Thêm/sửa (trừ câu hỏi) dùng `openEditor()`; xóa hiện "Hoàn tác" (`softDelete()`); thao tác không hoàn tác được phải bấm hai lần (`armed()`).
 - Giao diện: màu mực xanh `--blue`, bút đỏ `--red`, giấy kẻ `--paper`, font Be Vietnam Pro; có chế độ tối qua `light-dark()`. Kiểm tra bố cục ở bề rộng 360px.
 
 ## Chạy & kiểm tra trên máy

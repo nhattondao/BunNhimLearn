@@ -1,6 +1,6 @@
 // API quản trị: CRUD cho câu hỏi, lượt làm (xếp hạng), người học, báo lỗi, flashcard, cùng thùng rác (xóa mềm).
 // Xóa = đặt deleted_at (vào thùng rác); khôi phục = bỏ deleted_at; xóa vĩnh viễn chỉ làm được với dòng đã ở thùng rác.
-const { TENSES, MODES, CARD_KINDS, validateQuestion, validateCard, validateAttempt, validateUser, validateReport } = require('./validate');
+const { TENSES, MODES, CARD_KINDS, validateQuestion, validateCard, validateAttempt, validateUser, validateReport, DEFAULT_PART } = require('./validate');
 const content = require('./content');
 
 const RES = ['questions', 'users', 'attempts', 'flashcards', 'reports', 'subjects'];
@@ -54,12 +54,13 @@ module.exports = function admin(app, { pool, wrap, bad, requireAdmin, isAdmin })
     if ([1, 2, 3].includes(Number(q.level))) w.add('level = ?', Number(q.level));
     if (TENSES.includes(q.tense)) w.add('tense = ?', q.tense);
     if (idOf(q.subject_id)) w.add('subject_id = ?', idOf(q.subject_id));
+    if (typeof q.part === 'string' && q.part.trim()) w.add(`lower(COALESCE(part, '${DEFAULT_PART}')) = lower(?)`, q.part.trim());
     if (typeof q.topic === 'string' && q.topic.trim()) w.add('lower(topic) = lower(?)', q.topic.trim());
     if (['seed', 'manual', 'import', 'ai'].includes(q.origin)) w.add('origin = ?', q.origin);
     if (q.active === 'true' || q.active === 'false') w.add('active = ?', q.active === 'true');
     if (typeof q.q === 'string' && q.q.trim()) w.add('data::text ILIKE ?', like(q.q));
     const { rows } = await pool.query(
-      `SELECT id, kind, level, tense, subject_id, topic, origin, batch_id, created_by, data, active, updated_at
+      `SELECT id, kind, level, tense, subject_id, part, topic, origin, batch_id, created_by, data, active, updated_at
        FROM questions ${w.sql()} ORDER BY id DESC LIMIT 600`, w.args);
     res.json({ questions: rows });
   });
@@ -67,13 +68,13 @@ module.exports = function admin(app, { pool, wrap, bad, requireAdmin, isAdmin })
   post('/questions', async (req, res) => {
     const v = validateQuestion(req.body);
     if (v.error) return bad(res, v.error);
-    const { kind, level, tense, subject_id, topic, data } = await content.fillLegacy(v.value);
+    const { kind, level, tense, subject_id, part, topic, data } = await content.fillLegacy(v.value);
     const se = await content.checkSubject(pool, subject_id);
     if (se) return bad(res, se);
     const { rows } = await pool.query(
-      `INSERT INTO questions (kind, level, tense, subject_id, topic, data, active, created_by, origin)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'manual') RETURNING *`,
-      [kind, level, tense, subject_id, topic, data, req.body.active !== false, req.user.id]);
+      `INSERT INTO questions (kind, level, tense, subject_id, topic, data, active, created_by, origin, part)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'manual',$9) RETURNING *`,
+      [kind, level, tense, subject_id, topic, data, req.body.active !== false, req.user.id, part]);
     await hist('questions', rows[0], 'create', req);
     res.json({ question: rows[0] });
   });
@@ -95,8 +96,8 @@ module.exports = function admin(app, { pool, wrap, bad, requireAdmin, isAdmin })
       await client.query('BEGIN');
       for (const v of vals) {
         const { rows } = await client.query(
-          `INSERT INTO questions (kind, level, tense, subject_id, topic, data, created_by, origin) VALUES ($1,$2,$3,$4,$5,$6,$7,'import') RETURNING *`,
-          [v.kind, v.level, v.tense, v.subject_id, v.topic, v.data, req.user.id]);
+          `INSERT INTO questions (kind, level, tense, subject_id, topic, data, created_by, origin, part) VALUES ($1,$2,$3,$4,$5,$6,$7,'import',$8) RETURNING *`,
+          [v.kind, v.level, v.tense, v.subject_id, v.topic, v.data, req.user.id, v.part]);
         await content.logHistory(client, 'question', rows[0].id, 'create', content.rowToItem('questions', rows[0]), { userId: req.user.id, via: 'import' });
       }
       await client.query('COMMIT');
@@ -119,13 +120,13 @@ module.exports = function admin(app, { pool, wrap, bad, requireAdmin, isAdmin })
     } else {
       const v = validateQuestion(b);
       if (v.error) return bad(res, v.error);
-      const { kind, level, tense, subject_id, topic, data } = await content.fillLegacy(v.value);
+      const { kind, level, tense, subject_id, part, topic, data } = await content.fillLegacy(v.value);
       const se = await content.checkSubject(pool, subject_id);
       if (se) return bad(res, se);
       ({ rows } = await pool.query(
-        `UPDATE questions SET kind=$1, level=$2, tense=$3, subject_id=$4, topic=$5, data=$6, active=$7, updated_at=now()
+        `UPDATE questions SET kind=$1, level=$2, tense=$3, subject_id=$4, topic=$5, data=$6, active=$7, part=$9, updated_at=now()
          WHERE id=$8 AND deleted_at IS NULL RETURNING *`,
-        [kind, level, tense, subject_id, topic, data, b.active !== false, id]));
+        [kind, level, tense, subject_id, topic, data, b.active !== false, id, part]));
     }
     if (!rows[0]) return bad(res, 'Không tìm thấy câu hỏi.', 404);
     await hist('questions', rows[0], 'update', req);
@@ -249,13 +250,14 @@ module.exports = function admin(app, { pool, wrap, bad, requireAdmin, isAdmin })
     if (idOf(q.id)) w.add('id = ?', idOf(q.id));
     if (TENSES.includes(q.tense)) w.add('tense = ?', q.tense);
     if (idOf(q.subject_id)) w.add('subject_id = ?', idOf(q.subject_id));
+    if (typeof q.part === 'string' && q.part.trim()) w.add(`lower(COALESCE(part, '${DEFAULT_PART}')) = lower(?)`, q.part.trim());
     if (typeof q.topic === 'string' && q.topic.trim()) w.add('lower(topic) = lower(?)', q.topic.trim());
     if (['seed', 'manual', 'import', 'ai'].includes(q.origin)) w.add('origin = ?', q.origin);
     if (CARD_KINDS.includes(q.kind)) w.add('kind = ?', q.kind);
     if (q.active === 'true' || q.active === 'false') w.add('active = ?', q.active === 'true');
     if (typeof q.q === 'string' && q.q.trim()) w.add('(front ILIKE ? OR back ILIKE ?)', like(q.q));
     const { rows } = await pool.query(
-      `SELECT id, code, tense, subject_id, topic, origin, batch_id, created_by, kind, level, front, back, sort, active, updated_at
+      `SELECT id, code, tense, subject_id, part, topic, origin, batch_id, created_by, kind, level, front, back, sort, active, updated_at
        FROM flashcards ${w.sql()} ORDER BY sort, id LIMIT 1000`, w.args);
     res.json({ cards: rows });
   });
@@ -267,9 +269,9 @@ module.exports = function admin(app, { pool, wrap, bad, requireAdmin, isAdmin })
     const se = await content.checkSubject(pool, c.subject_id);
     if (se) return bad(res, se);
     const { rows } = await pool.query(
-      `INSERT INTO flashcards (tense, subject_id, topic, kind, level, front, back, sort, active, created_by, origin)
-       VALUES ($1,$2,$3,$4,$5,$6,$7, COALESCE($8, (SELECT COALESCE(max(sort), 0) + 1 FROM flashcards)), $9, $10, 'manual') RETURNING *`,
-      [c.tense, c.subject_id, c.topic, c.kind, c.level, c.front, c.back, c.sort, c.active, req.user.id]);
+      `INSERT INTO flashcards (tense, subject_id, topic, kind, level, front, back, sort, active, created_by, origin, part)
+       VALUES ($1,$2,$3,$4,$5,$6,$7, COALESCE($8, (SELECT COALESCE(max(sort), 0) + 1 FROM flashcards)), $9, $10, 'manual', $11) RETURNING *`,
+      [c.tense, c.subject_id, c.topic, c.kind, c.level, c.front, c.back, c.sort, c.active, req.user.id, c.part]);
     await hist('flashcards', rows[0], 'create', req);
     res.json({ card: rows[0] });
   });
@@ -288,9 +290,9 @@ module.exports = function admin(app, { pool, wrap, bad, requireAdmin, isAdmin })
       const se = await content.checkSubject(pool, c.subject_id);
       if (se) return bad(res, se);
       ({ rows } = await pool.query(
-        `UPDATE flashcards SET tense=$1, subject_id=$2, topic=$3, kind=$4, level=$5, front=$6, back=$7, sort=COALESCE($8, sort), active=$9, updated_at=now()
+        `UPDATE flashcards SET tense=$1, subject_id=$2, topic=$3, kind=$4, level=$5, front=$6, back=$7, sort=COALESCE($8, sort), active=$9, part=$11, updated_at=now()
          WHERE id=$10 AND deleted_at IS NULL RETURNING *`,
-        [c.tense, c.subject_id, c.topic, c.kind, c.level, c.front, c.back, c.sort, c.active, id]));
+        [c.tense, c.subject_id, c.topic, c.kind, c.level, c.front, c.back, c.sort, c.active, id, c.part]));
     }
     if (!rows[0]) return bad(res, 'Không tìm thấy thẻ.', 404);
     await hist('flashcards', rows[0], 'update', req);

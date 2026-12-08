@@ -2,12 +2,13 @@
 // thêm/sửa/xóa câu hỏi & thẻ theo một dạng "mục" chung, ghi lịch sử, đọc ngân hàng và thống kê.
 //
 // Một "mục" (item) — dạng AI và JSON nhập dùng — có type:
+// Mọi mục có thêm part? (phần bài, mặc định "Chung") nằm giữa môn và chủ đề.
 //   mcq        trắc nghiệm   {type, level, topic, q, options[4], answer 0–3, explain?}
 //   fill       điền chỗ trống {type, level, topic, q (có ___), a: [[đáp án…] mỗi chỗ trống], hint?, explain?, loose?}
 //   flashcard  thẻ           {type, kind 'qa'|'cloze', topic, front, back, level?}
 // mcq/fill lưu ở bảng questions (fill = essay k='b'), flashcard ở bảng flashcards.
 const { pool, loadTenses } = require('./db');
-const { validateQuestion, validateCard } = require('./validate');
+const { validateQuestion, validateCard, DEFAULT_PART } = require('./validate');
 
 const TENSE_NAME = Object.fromEntries(loadTenses().map((t) => [t.id, t.vi]));
 const TABLE = { question: 'questions', flashcard: 'flashcards' };
@@ -42,8 +43,8 @@ async function checkSubject(c, id) {
 }
 
 // ---------- chuyển đổi giữa "mục" và dòng trong bảng ----------
-function itemToRow(it, subject_id) {
-  const base = { subject_id: it.subject_id ?? subject_id, topic: it.topic, level: it.level };
+function itemToRow(it, subject_id, part) {
+  const base = { subject_id: it.subject_id ?? subject_id, part: it.part || part, topic: it.topic, level: it.level };
   if (it.type === 'mcq') {
     return { table: 'questions', v: validateQuestion({ ...base, kind: 'mcq', data: { q: it.q, options: it.options, answer: it.answer, explain: it.explain } }) };
   }
@@ -58,7 +59,7 @@ function itemToRow(it, subject_id) {
 
 // Dòng questions/flashcards → "mục" gọn (có id) để trả cho Claude hoặc web.
 function rowToItem(table, r) {
-  const meta = { id: r.id, subject_id: r.subject_id, topic: r.topic, level: r.level, origin: r.origin, batch_id: r.batch_id,
+  const meta = { id: r.id, subject_id: r.subject_id, part: r.part || DEFAULT_PART, topic: r.topic, level: r.level, origin: r.origin, batch_id: r.batch_id,
     created_by: r.created_by, created_at: r.created_at, active: r.active };
   if (table === 'flashcards') return { type: 'flashcard', ...meta, kind: r.kind, front: r.front, back: r.back };
   const d = r.data || {};
@@ -90,22 +91,22 @@ async function tx(fn) {
 async function insertRow(c, table, v, extra) {
   if (table === 'questions') {
     const { rows } = await c.query(
-      `INSERT INTO questions (kind, level, tense, subject_id, topic, data, active, created_by, origin, batch_id)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
-      [v.kind, v.level, v.tense, v.subject_id, v.topic, v.data, v.active !== false, extra.userId, extra.origin, extra.batchId]);
+      `INSERT INTO questions (kind, level, tense, subject_id, topic, data, active, created_by, origin, batch_id, part)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,
+      [v.kind, v.level, v.tense, v.subject_id, v.topic, v.data, v.active !== false, extra.userId, extra.origin, extra.batchId, v.part]);
     return rows[0];
   }
   const { rows } = await c.query(
-    `INSERT INTO flashcards (kind, level, tense, subject_id, topic, front, back, sort, active, created_by, origin, batch_id)
-     VALUES ($1,$2,$3,$4,$5,$6,$7, COALESCE($8, (SELECT COALESCE(max(sort), 0) + 1 FROM flashcards)), $9,$10,$11,$12) RETURNING *`,
-    [v.kind, v.level, v.tense, v.subject_id, v.topic, v.front, v.back, v.sort, v.active !== false, extra.userId, extra.origin, extra.batchId]);
+    `INSERT INTO flashcards (kind, level, tense, subject_id, topic, front, back, sort, active, created_by, origin, batch_id, part)
+     VALUES ($1,$2,$3,$4,$5,$6,$7, COALESCE($8, (SELECT COALESCE(max(sort), 0) + 1 FROM flashcards)), $9,$10,$11,$12,$13) RETURNING *`,
+    [v.kind, v.level, v.tense, v.subject_id, v.topic, v.front, v.back, v.sort, v.active !== false, extra.userId, extra.origin, extra.batchId, v.part]);
   return rows[0];
 }
 
 // ---------- thêm ----------
 // Thêm nhiều mục một lần. Mục hợp lệ được lưu và dùng ngay (không qua bản nháp); mục lỗi trả về kèm lý do
 // để người gọi (Claude) sửa và gửi lại. origin 'ai' thì gom vào một lô (ai_batches) của ownerId.
-async function addItems({ ownerId, subjectId = null, items, via = 'web', origin = 'ai', note = null, source = null }) {
+async function addItems({ ownerId, subjectId = null, part = null, items, via = 'web', origin = 'ai', note = null, source = null }) {
   if (!Array.isArray(items) || !items.length) throw new ContentError('Cần ít nhất một mục.');
   if (items.length > 200) throw new ContentError('Mỗi lần thêm tối đa 200 mục.');
   return tx(async (c) => {
@@ -113,7 +114,7 @@ async function addItems({ ownerId, subjectId = null, items, via = 'web', origin 
     const errors = [], ok = [];
     for (let i = 0; i < items.length; i++) {
       const it = items[i] || {};
-      const { table, v } = itemToRow(it, subjectId);
+      const { table, v } = itemToRow(it, subjectId, part);
       if (v.error) { errors.push({ index: i, error: v.error }); continue; }
       await fillLegacy(v.value, c);
       const sid = v.value.subject_id;
@@ -162,7 +163,7 @@ async function updateItems({ actorId, items, via = 'web', onlyAi = false }) {
       const merged = { ...now, ...patch, type: patch.type || now.type };
       let v;
       if (now.type === 'essay') {
-        v = validateQuestion({ kind: 'essay', level: merged.level, tense: cur.tense, subject_id: merged.subject_id, topic: merged.topic,
+        v = validateQuestion({ kind: 'essay', level: merged.level, tense: cur.tense, subject_id: merged.subject_id, part: merged.part, topic: merged.topic,
           data: { k: merged.k, q: merged.q, a: merged.a, p: merged.p, explain: merged.explain } });
       } else {
         v = itemToRow(merged, merged.subject_id).v;
@@ -178,12 +179,12 @@ async function updateItems({ actorId, items, via = 'web', onlyAi = false }) {
       let row;
       if (table === 'questions') {
         ({ rows: [row] } = await c.query(
-          `UPDATE questions SET level=$1, subject_id=$2, topic=$3, data=$4, tense=$5, active=$6, updated_at=now() WHERE id=$7 RETURNING *`,
-          [val.level, val.subject_id, val.topic, val.data, val.tense, active, cur.id]));
+          `UPDATE questions SET level=$1, subject_id=$2, topic=$3, data=$4, tense=$5, active=$6, part=$8, updated_at=now() WHERE id=$7 RETURNING *`,
+          [val.level, val.subject_id, val.topic, val.data, val.tense, active, cur.id, val.part]));
       } else {
         ({ rows: [row] } = await c.query(
-          `UPDATE flashcards SET kind=$1, level=$2, subject_id=$3, topic=$4, front=$5, back=$6, tense=$7, active=$8, updated_at=now() WHERE id=$9 RETURNING *`,
-          [val.kind, val.level, val.subject_id, val.topic, val.front, val.back, val.tense, active, cur.id]));
+          `UPDATE flashcards SET kind=$1, level=$2, subject_id=$3, topic=$4, front=$5, back=$6, tense=$7, active=$8, part=$10, updated_at=now() WHERE id=$9 RETURNING *`,
+          [val.kind, val.level, val.subject_id, val.topic, val.front, val.back, val.tense, active, cur.id, val.part]));
       }
       await logHistory(c, p.type, cur.id, 'update', rowToItem(table, row), { userId: actorId, via, batchId: cur.batch_id });
       updated.push({ index: i, type: p.type, id: cur.id });
@@ -217,7 +218,7 @@ async function deleteItems({ actorId, questions = [], flashcards = [], via = 'we
 }
 
 // ---------- đọc ngân hàng ----------
-// filter: subject_id, topic, batch_id, owner_id (created_by), origin, type ('question'|'flashcard'), q (tìm chữ), limit.
+// filter: subject_id, part, topic, batch_id, owner_id (created_by), origin, type ('question'|'flashcard'), q (tìm chữ), limit.
 async function listItems(f = {}) {
   const limit = Math.max(1, Math.min(500, Number(f.limit) || 100));
   const out = [];
@@ -227,6 +228,7 @@ async function listItems(f = {}) {
     const add = (sql, v) => { args.push(v); w.push(sql.replaceAll('?', '$' + args.length)); };
     if (!f.includeInactive) w.push('active');
     if (f.subject_id) add('subject_id = ?', f.subject_id);
+    if (f.part) add(`lower(COALESCE(part, '${DEFAULT_PART}')) = lower(?)`, f.part);
     if (f.topic) add('lower(topic) = lower(?)', f.topic);
     if (f.batch_id) add('batch_id = ?', f.batch_id);
     if (f.owner_id) add('created_by = ?', f.owner_id);
@@ -238,25 +240,33 @@ async function listItems(f = {}) {
   return out;
 }
 
-// Cây ngành → môn, kèm số câu hỏi/thẻ và danh sách chủ đề của mỗi môn.
+// Cây ngành → môn, kèm số câu hỏi/thẻ; mỗi môn có parts (phần → chủ đề) và topics (mọi chủ đề, kèm tên phần).
 async function subjectTree() {
   const { rows: subs } = await pool.query('SELECT id, parent_id, name, sort FROM subjects WHERE deleted_at IS NULL ORDER BY sort, lower(name)');
   const { rows: cnt } = await pool.query(`
-    SELECT subject_id, topic, sum(q)::int AS questions, sum(f)::int AS flashcards FROM (
-      SELECT subject_id, topic, 1 AS q, 0 AS f FROM questions  WHERE deleted_at IS NULL AND active
+    SELECT subject_id, part, topic, sum(q)::int AS questions, sum(f)::int AS flashcards FROM (
+      SELECT subject_id, COALESCE(part, $1) AS part, topic, 1 AS q, 0 AS f FROM questions  WHERE deleted_at IS NULL AND active
       UNION ALL
-      SELECT subject_id, topic, 0, 1 FROM flashcards WHERE deleted_at IS NULL AND active) x
-    WHERE subject_id IS NOT NULL GROUP BY subject_id, topic ORDER BY topic`);
+      SELECT subject_id, COALESCE(part, $1), topic, 0, 1 FROM flashcards WHERE deleted_at IS NULL AND active) x
+    WHERE subject_id IS NOT NULL GROUP BY subject_id, part, topic ORDER BY lower(part), topic`, [DEFAULT_PART]);
   const by = new Map();
   cnt.forEach((r) => {
-    const s = by.get(r.subject_id) || { questions: 0, flashcards: 0, topics: [] };
+    const s = by.get(r.subject_id) || { questions: 0, flashcards: 0, parts: [], topics: [] };
     s.questions += r.questions; s.flashcards += r.flashcards;
-    if (r.topic) s.topics.push({ name: r.topic, questions: r.questions, flashcards: r.flashcards });
+    let p = s.parts.find((x) => x.name === r.part);
+    if (!p) s.parts.push(p = { name: r.part, questions: 0, flashcards: 0, topics: [] });
+    p.questions += r.questions; p.flashcards += r.flashcards;
+    if (r.topic) {
+      const t = { name: r.topic, part: r.part, questions: r.questions, flashcards: r.flashcards };
+      p.topics.push(t); s.topics.push(t);
+    }
     by.set(r.subject_id, s);
   });
+  // Phần "Chung" luôn đứng cuối.
+  by.forEach((s) => s.parts.sort((a, b) => (a.name === DEFAULT_PART) - (b.name === DEFAULT_PART)));
   return subs.filter((s) => !s.parent_id).map((n) => ({
     id: n.id, name: n.name,
-    subjects: subs.filter((s) => s.parent_id === n.id).map((s) => ({ id: s.id, name: s.name, ...(by.get(s.id) || { questions: 0, flashcards: 0, topics: [] }) })),
+    subjects: subs.filter((s) => s.parent_id === n.id).map((s) => ({ id: s.id, name: s.name, ...(by.get(s.id) || { questions: 0, flashcards: 0, parts: [], topics: [] }) })),
   }));
 }
 
@@ -297,10 +307,10 @@ async function myBatches(userId, { limit = 20, before = null } = {}) {
 // ---------- thống kê học của một người ----------
 async function userStats(userId, { subjectId = null } = {}) {
   const { rows: topics } = await pool.query(
-    `SELECT q.subject_id, s.name AS subject, q.topic, count(*)::int AS total, count(*) FILTER (WHERE ai.ok)::int AS correct
+    `SELECT q.subject_id, s.name AS subject, COALESCE(q.part, '${DEFAULT_PART}') AS part, q.topic, count(*)::int AS total, count(*) FILTER (WHERE ai.ok)::int AS correct
      FROM attempt_items ai JOIN attempts a ON a.id = ai.attempt_id AND a.deleted_at IS NULL AND a.user_id = $1
      JOIN questions q ON q.id = ai.question_id LEFT JOIN subjects s ON s.id = q.subject_id
-     WHERE ($2::int IS NULL OR q.subject_id = $2) GROUP BY 1, 2, 3 ORDER BY (count(*) FILTER (WHERE ai.ok))::float / count(*), total DESC`,
+     WHERE ($2::int IS NULL OR q.subject_id = $2) GROUP BY 1, 2, 3, 4 ORDER BY (count(*) FILTER (WHERE ai.ok))::float / count(*), total DESC`,
     [userId, subjectId]);
   const { rows: wrong } = await pool.query(
     `SELECT q.*, count(*) FILTER (WHERE NOT ai.ok)::int AS wrong, count(*)::int AS seen
@@ -310,7 +320,7 @@ async function userStats(userId, { subjectId = null } = {}) {
      ORDER BY wrong DESC, seen DESC LIMIT 20`,
     [userId, subjectId]);
   const { rows: recent } = await pool.query(
-    `SELECT a.id, a.mode, a.level, a.score, a.total, a.pct, a.topic, s.name AS subject, a.created_at FROM attempts a
+    `SELECT a.id, a.mode, a.level, a.score, a.total, a.pct, a.part, a.topic, s.name AS subject, a.created_at FROM attempts a
      LEFT JOIN subjects s ON s.id = a.subject_id
      WHERE a.user_id=$1 AND a.deleted_at IS NULL AND ($2::int IS NULL OR a.subject_id = $2) ORDER BY a.created_at DESC LIMIT 10`,
     [userId, subjectId]);

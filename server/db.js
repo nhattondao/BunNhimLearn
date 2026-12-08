@@ -2,6 +2,7 @@
 const { Pool } = require('pg');
 const path = require('path');
 const fs = require('fs');
+const { TENSE_PART, DEFAULT_PART } = require('./validate');
 
 const url = process.env.DATABASE_URL;
 if (!url) {
@@ -152,6 +153,12 @@ ALTER TABLE attempts ADD COLUMN IF NOT EXISTS subject_id INT REFERENCES subjects
 ALTER TABLE attempts ADD COLUMN IF NOT EXISTS topic TEXT;
 ALTER TABLE attempts ADD COLUMN IF NOT EXISTS by_topic JSONB NOT NULL DEFAULT '{}'::jsonb;
 
+-- Phần bài: cấp giữa môn và chủ đề (Môn → Phần → Chủ đề), chữ tự do như topic. Bộ 12 thì là phần "12 thì";
+-- mục không ghi phần thuộc phần "Chung".
+ALTER TABLE questions  ADD COLUMN IF NOT EXISTS part TEXT;
+ALTER TABLE flashcards ADD COLUMN IF NOT EXISTS part TEXT;
+ALTER TABLE attempts   ADD COLUMN IF NOT EXISTS part TEXT;
+
 -- Từng câu trong một lượt làm: trả lời gì, đúng hay sai (để xem lại bài và thống kê câu hay sai).
 CREATE TABLE IF NOT EXISTS attempt_items (
   attempt_id   INT NOT NULL REFERENCES attempts(id) ON DELETE CASCADE,
@@ -260,6 +267,20 @@ async function toSubjects(c) {
   return info;
 }
 
+// Thêm cấp "phần": câu/thẻ 12 thì của môn Tiếng Anh vào phần "12 thì", mọi mục khác chưa có phần vào "Chung".
+async function toParts(c) {
+  const { rows } = await c.query("SELECT value->>'subject_id' AS id FROM app_meta WHERE key='subjects-v1'");
+  const en = rows[0] ? Number(rows[0].id) : null;
+  const info = {};
+  for (const t of ['questions', 'flashcards']) {
+    info[t] = (await c.query(
+      `UPDATE ${t} SET part = CASE WHEN subject_id = $1 AND tense IS NOT NULL THEN $2 ELSE $3 END WHERE part IS NULL`,
+      [en, TENSE_PART, DEFAULT_PART])).rowCount;
+  }
+  info.attempts = (await c.query('UPDATE attempts SET part=$2 WHERE part IS NULL AND subject_id=$1', [en, TENSE_PART])).rowCount;
+  return info;
+}
+
 async function migrate() {
   await pool.query(SCHEMA);
   const seedQ = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-questions.json'), 'utf8'));
@@ -268,6 +289,7 @@ async function migrate() {
   await seedTable('flashcards', seedCards(), (c, f, i) =>
     c.query('INSERT INTO flashcards (code, tense, kind, front, back, sort) VALUES ($1,$2,$3,$4,$5,$6)', [f.code, f.tense, f.kind, f.front, f.back, i + 1]));
   await once('subjects-v1', toSubjects);
+  await once('parts-v1', toParts);
 }
 
-module.exports = { pool, migrate, loadTenses };
+module.exports = { pool, migrate, loadTenses, TENSE_PART, DEFAULT_PART };

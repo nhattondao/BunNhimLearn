@@ -292,6 +292,7 @@ textarea.code{width:100%;min-height:96px;border:1.5px solid var(--line);border-r
 .linkbtn{background:none;border:0;padding:4px 0;color:var(--mute);text-decoration:underline;font-size:14px;min-height:32px}.linkbtn:hover{color:var(--red)}
 .back-pre{white-space:pre-line}
 .sjn{border-top:1.5px solid var(--line);padding:12px 0}.sjn>.ahead h3{font-size:18px}.sjs{list-style:none;margin:8px 0 0;padding:0 0 0 18px;display:grid;gap:8px}.sjs li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}.sjs .acts{display:flex;gap:6px}.sjs .acts .btn{min-height:36px;padding:4px 10px;font-size:14px}
+.sjp{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:4px}.sjp .pill{font-weight:400;white-space:normal}.sjp .linkbtn{font-size:13px}
 .gap{display:inline-block;min-width:3em;border-bottom:2px solid var(--red)}
 .acols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media(max-width:960px){.acols{grid-template-columns:minmax(0,1fr)}}
 /* bảng quản trị nhiều cột: dưới 1000px chuyển thành từng thẻ (nhãn cột bên trái) */
@@ -392,7 +393,7 @@ textarea.code{width:100%;min-height:96px;border:1.5px solid var(--line);border-r
   <div class="asub" id="as-mon-hoc">
     <div class="panel">
       <div class="ahead"><h3>Ngành và môn học</h3><button class="btn pri" type="button" id="sjNew">+ Thêm ngành</button></div>
-      <p class="small muted" style="margin:6px 0 0">Câu hỏi và thẻ thuộc về một môn, môn nằm trong một ngành. Chủ đề trong môn do người tạo câu hỏi (hoặc Claude) đặt. Xóa ngành/môn sẽ ẩn mọi câu hỏi và thẻ bên trong cho tới khi khôi phục từ thùng rác.</p>
+      <p class="small muted" style="margin:6px 0 0">Câu hỏi và thẻ thuộc về một môn, môn nằm trong một ngành. Mỗi môn chia thành các phần bài (ví dụ Tiếng Anh: 12 thì, Từ vựng…), mỗi phần có nhiều chủ đề; phần và chủ đề do người tạo câu hỏi (hoặc Claude) đặt, bấm “đổi tên” ở một phần để đổi hoặc gộp phần. Xóa ngành/môn sẽ ẩn mọi câu hỏi và thẻ bên trong cho tới khi khôi phục từ thùng rác.</p>
       <div id="sjTree" style="margin-top:14px"></div>
     </div>
   </div>
